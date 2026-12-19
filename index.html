@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сандық есептеу әдістері — интерактивті оқу құралы</title>
+<meta name="description" content="Сандық есептеу әдістері: жуықтау теориясы, сызықтық емес теңдеулер, САТЖ-ді итерациялық шығару. Толық интерактивті веб-нұсқа (4-нұсқа): 25 интерактивті сурет, 24 тест, 22 қолданбалы есеп.">
+<meta name="theme-color" content="#FCFBF7">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23FCFBF7'/%3E%3Crect x='10' y='26' width='8' height='24' fill='%2317202C'/%3E%3Crect x='21' y='20' width='8' height='30' fill='%232C4A5E'/%3E%3Crect x='32' y='14' width='8' height='36' fill='%232F6F68'/%3E%3Crect x='43' y='22' width='8' height='28' fill='%23A65A3A'/%3E%3Crect x='54' y='30' width='2' height='20' fill='%23A98548'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="assets/css/style.css?v=80aacd60">
+<link rel="stylesheet" href="assets/css/site.css?v=7e9e4379">
+</head>
+<body>
+<div class="progress" id="progress" aria-hidden="true"></div>
+<a class="skip" href="#view">Мазмұнға өту</a>
+
+<div id="app">
+  <aside id="sidebar" class="sidebar" aria-label="Кітап навигациясы">
+    <a class="brand" href="#/">
+      <span class="brand-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+      <span class="brand-text">
+        <span class="brand-kicker">Оқу құралы · 4-нұсқа</span>
+        <span class="brand-title">Сандық есептеу әдістері</span>
+      </span>
+    </a>
+    <nav id="side-nav" class="side-nav"></nav>
+    <div class="side-foot">
+      <span>Интерактивті веб-нұсқа</span>
+      <span class="side-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim" hidden></div>
+
+  <div class="shell">
+    <header class="topbar">
+      <button id="menu-btn" class="icon-btn menu-btn" aria-label="Мәзірді ашу" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+      <div class="searchbox" id="searchbox">
+        <svg class="search-ico" width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.6"/><path d="M13.5 13.5 17 17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <input id="search-input" type="search" placeholder="Кітаптан іздеу — түбір, Ньютон, қателік…" autocomplete="off" aria-label="Кітаптан іздеу" aria-controls="search-results">
+        <kbd class="search-kbd">/</kbd>
+        <div id="search-results" class="search-results" hidden></div>
+      </div>
+      <nav class="top-links" aria-label="Құралдар">
+        <a href="#/lab" class="top-link" title="Интерактивті зертхана">
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M7 3h6M8 3v5.2L4.6 14a2.2 2.2 0 0 0 1.9 3.3h7a2.2 2.2 0 0 0 1.9-3.3L12 8.2V3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 12h8" stroke="currentColor" stroke-width="1.5"/></svg>
+          <span>Зертхана</span>
+        </a>
+        <a href="#/quiz" class="top-link" title="Интерактивті тесттер">
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="3" stroke="currentColor" stroke-width="1.5"/><path d="M7 10.2 9 12l4-4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Тест</span>
+        </a>
+      </nav>
+      <div class="top-tools">
+        <button id="typing-btn" class="icon-btn tool-btn" type="button" aria-pressed="false" title="Скроллда мәтіннің жазылу әсерін қосу/өшіру" aria-label="Жазу әсерін қосу немесе өшіру">
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 5h9M3 10h6M3 15h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M13.5 12.2 15 13.7l3-3.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button id="theme-btn" class="icon-btn tool-btn" type="button" aria-pressed="false" title="Түнгі режим" aria-label="Түнгі режимді қосу немесе өшіру">
+          <svg class="ico-moon" width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M16.2 12.4A7 7 0 0 1 7.6 3.8a7 7 0 1 0 8.6 8.6Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+          <svg class="ico-sun" width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="3.6" stroke="currentColor" stroke-width="1.5"/><path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.3 4.3l1.4 1.4M14.3 14.3l1.4 1.4M15.7 4.3l-1.4 1.4M5.7 14.3l-1.4 1.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </button>
+        <a id="prog-pill" class="prog-pill" href="#/progress" title="Оқу прогресі" aria-label="Оқу прогресі">
+          <span class="prog-pill-num">0%</span>
+        </a>
+      </div>
+    </header>
+
+    <main id="view" tabindex="-1"></main>
+    <footer id="pager" class="pager" aria-label="Бет навигациясы"></footer>
+    <footer class="colophon">
+      <span><i class="dot d1"></i>Сандық есептеу әдістері</span>
+      <span><i class="dot d2"></i>Оқу құралы · 2026 · 4-нұсқа</span>
+      <span><i class="dot d3"></i>Толық интерактивті веб-нұсқа</span>
+      <a class="colophon-qr" href="#/qr">QR код · телефонда оқу</a>
+    </footer>
+  </div>
+</div>
+
+<div id="lightbox" class="lightbox" hidden>
+  <button class="lightbox-close" aria-label="Жабу">×</button>
+  <img alt="">
+</div>
+<div id="toast" class="toast" role="status" hidden></div>
+
+<script src="assets/js/data.js?v=8190edce"></script>
+<script src="assets/vendor/katex/katex.min.js"></script>
+<script src="assets/js/util.js?v=4c611f27"></script>
+<script src="assets/js/plot.js?v=056f1ced"></script>
+<script src="assets/js/expr.js?v=3e0478d7"></script>
+<script src="assets/js/quiz.js?v=079453c4"></script>
+<script src="assets/js/content.js?v=385be8b6"></script>
+<script src="assets/js/search.js?v=0f8c3210"></script>
+<script src="assets/js/calc-nonlinear.js?v=59114492"></script>
+<script src="assets/js/calc-systems.js?v=1eacaf03"></script>
+<script src="assets/js/typing.js?v=7e821af9"></script>
+<script src="assets/js/progress.js?v=ee227c84"></script>
+<script src="assets/js/figures.js?v=2e4e3d1b"></script>
+<script src="assets/js/app.js?v=f76ae7d4"></script>
+</body>
+</html>
