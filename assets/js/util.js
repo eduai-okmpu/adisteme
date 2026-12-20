@@ -93,6 +93,19 @@
   U.qs = (sel, root) => (root || document).querySelector(sel);
   U.qsa = (sel, root) => Array.from((root || document).querySelectorAll(sel));
 
+  /* Аккаунтқа тәуелді localStorage кілті: кірген пайдаланушыда «кілт@id»,
+     қонақта — базалық кілт. Прогресс пен тест нәтижелері әр аккаунтқа жеке. */
+  U.userKey = function (base) {
+    let uid = null;
+    try {
+      if (window.Account && Account.current) {
+        const u = Account.current();
+        uid = u && u.id ? u.id : null;
+      }
+    } catch (e) { /* ignore */ }
+    return uid ? base + "@" + uid : base;
+  };
+
   /* ---------- форматтау ---------- */
   U.fmt = function (x, d) {
     if (typeof x !== "number" || !isFinite(x)) return "—";

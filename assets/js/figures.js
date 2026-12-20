@@ -423,8 +423,12 @@
       if (a.xlabel) T(p.gAx, pad.l + p.pw, p.h - 9, a.xlabel, { "text-anchor": "end", fill: C.muted, size: 12 });
       if (a.ylabel) T(p.gAx, pad.l - 8, pad.t - 15, a.ylabel, { "text-anchor": "start", fill: C.muted, size: 12 });
     }
+    clear() {
+      [this.gDyn, this.gTop].forEach((g) => { while (g.firstChild) g.removeChild(g.firstChild); });
+    }
     refresh() {
-      [this.gGrid, this.gAx, this.gDyn, this.gTop].forEach((g) => { while (g.firstChild) g.removeChild(g.firstChild); });
+      this.clear();
+      [this.gGrid, this.gAx].forEach((g) => { while (g.firstChild) g.removeChild(g.firstChild); });
       this.drawAxes();
       if (this.render) this.render(this);
     }
@@ -720,6 +724,7 @@
       p.line(x2, y - 0.1, x2, y + 0.1, { stroke: color, w: 1.6 });
     }
     function draw() {
+      p.clear();
       const D = Math.abs(x - a), lo = a - D, hi = a + D;
       // сенімділік аралығы [a − Δ; a + Δ]
       p.band(lo, hi, { fill: "#DCE6EC", op: 0.85 });
@@ -768,6 +773,7 @@
     const slD = ctx.slider({ label: "Δ", min: 0.2, max: 5, step: 0.1, value: D, fmt: (v) => num(v, 1), onInput: (v) => { D = v; draw(); } });
     const slA = ctx.slider({ label: "a", min: 1, max: 40, step: 0.1, value: a, fmt: (v) => num(v, 1), onInput: (v) => { a = v; draw(); } });
     function draw() {
+      p.clear();
       const f = (t) => 100 * D / t;
       p.curve(f, { x0: 0.4, x1: 42.5, stroke: C.slate, w: 2.8, n: 200 });
       [2, 10, 40].forEach((v) => {
@@ -817,6 +823,7 @@
     ctx.note("Сары сызық — берілген салыстырмалы қателік <b>δ</b> деңгейі. Қисықтан (δ = 0,5·10¹⁻ⁿ) төмен жатқан аймақта <b>n</b> цифр дұрыс болады. Сызықты сүйреңіз немесе грaфикті басыңыз.");
     const sl = ctx.slider({ label: "δ", min: -8, max: -0.1, step: 0.01, value: ld, fmt: (v) => sci(Math.pow(10, v), 2), onInput: (v) => { ld = v; draw(); } });
     function draw() {
+      p.clear();
       const g = bound;
       // қисықтан төмен аймақ
       const x0 = p.v.x0, x1 = p.v.x1, N = 50;
@@ -866,6 +873,7 @@
     const slD = ctx.slider({ label: "айырма d", min: 0.1, max: 10, step: 0.05, value: d, fmt: (v) => num(v, 2), onInput: (v) => { d = v; draw(); } });
     const slE = ctx.slider({ label: "Δ", min: 0.005, max: 0.25, step: 0.005, value: D, fmt: (v) => num(v, 3), onInput: (v) => { D = v; draw(); } });
     function draw() {
+      p.clear();
       const b = a - d, dd = 2 * D, rel = dd / d * 100;
       const bar = (v, y0, y1, col) => {
         p.rect(0, v, y0, y1, { fill: col });
@@ -925,6 +933,7 @@
     }, { ms: 80, atEnd: () => n >= N, reset: () => { n = 0; sl.set(n); draw(); } });
     const lin = (x) => 7e-5 * x; // 7·10⁻¹⁴·n / 10⁻⁹
     function draw() {
+      p.clear();
       // сызықтық баға
       p.seg([[0, 0], [N, lin(N)]], { stroke: C.gold, w: 2.4, dash: "9 5" });
       // нақты қисық
@@ -969,6 +978,7 @@
       const btn = ctx.btn("[" + iv[0] + "; " + iv[1] + "]", () => { a = iv[0]; b = iv[1]; draw(); }, "sm");
     });
     function draw() {
+      p.clear();
       const fa = fIso(a), fb = fIso(b), prod = fa * fb, ok = prod < 0;
       // ағымдық кесінді
       p.band(a, b, { fill: ok ? C.tealSoft : C.terraSoft, op: 0.9 });
@@ -1033,6 +1043,7 @@
       ? [{ dx: -44, dy: 34, anchor: "middle" }, { dx: -8, dy: -28, anchor: "middle" }, { dx: 36, dy: 18, anchor: "start" }, { dx: 26, dy: -44, anchor: "start" }, { dx: -30, dy: 30, anchor: "end" }, { dx: 30, dy: -28, anchor: "start" }]
       : [{ dx: -40, dy: 32, anchor: "middle" }, { dx: -8, dy: -26, anchor: "middle" }, { dx: 34, dy: 16, anchor: "start" }, { dx: 30, dy: -24, anchor: "start" }, { dx: -34, dy: 26, anchor: "end" }, { dx: 30, dy: -22, anchor: "start" }];
     function draw() {
+      p.clear();
       const cur = ivs[k], last = k > 0 ? rows[k - 1] : null;
       // ағымдық кесінді
       p.band(cur.a, cur.b, { fill: opts.example ? "#F4E6C8" : C.tealSoft, op: 0.8 });
@@ -1102,6 +1113,7 @@
       return k < N;
     }, { ms: 620, atEnd: () => k >= N, reset: () => { k = 0; sl.set(0); draw(); } });
     function draw() {
+      p.clear();
       const lg = (v) => Math.log(Math.max(v, 1e-16)) / Math.LN10;
       if (showB) p.seg(bnd.map((v, i) => [i, lg(v)]), { stroke: C.terra, w: 2.3, dash: "8 5" });
       if (showA) {
@@ -1228,6 +1240,7 @@
     ]);
     ctx.note("A және B нүктелерін қисық бойымен сүйреңіз: <b>AB</b> хордасы Ox осін <b>x₁</b> нүктесінде қияды. f(a)·f(b) &lt; 0 болғанда x₁ түбірге ξ-ден гөрі дәлірек жуықтайды, өйткені қисық өзінің хордасынан «иіліп» өтеді.");
     function draw() {
+      p.clear();
       const fa = fBis(a), fb = fBis(b), ok = fa * fb < 0;
       const x1 = Math.abs(fb - fa) > 1e-12 ? a - fa * (b - a) / (fb - fa) : NaN;
       p.band(Math.min(a, b), Math.max(a, b), { fill: C.goldSoft, op: 0.75 });
@@ -1384,6 +1397,7 @@
     ctx.btn("⟲ Бастау", () => { k = 0; sl.set(0); draw(); }, "sm");
     ctx.btn("Барлығы", () => { k = maxK; sl.set(maxK); draw(); }, "sm");
     function draw() {
+      p.clear();
       p.curve(fBis, { stroke: C.slate, w: 2.8, n: 240 });
       // бекітілген B нүктесі
       p.dot(2, 4, { r: 6.5, fill: C.navy, stroke: C.card, w: 1.8 });
@@ -1448,6 +1462,7 @@
     const lg = (v) => Math.log(Math.max(v, 1e-15)) / Math.LN10;
     const steps = (arr) => { for (let i = 0; i < arr.length; i++) if (arr[i] < 1e-4) return i + 1; return ">24"; };
     function draw() {
+      p.clear();
       if (showC) {
         p.seg(ch.slice(0, k).map((v, i) => [i + 1, lg(v)]), { stroke: C.gold, w: 2.5 });
         for (let i = 0; i < k; i++) p.dot(i + 1, lg(ch[i]), { r: i === k - 1 ? 6 : 4.4, fill: C.gold, stroke: C.card, w: 1.5 });
@@ -1491,6 +1506,7 @@
     ctx.btn("⟲ x₀ = 2", () => { x0 = 2; sl.set(2); draw(); }, "sm");
     function step(x) { const d = fpBis(x); return d !== 0 ? x - fBis(x) / d : NaN; }
     function draw() {
+      p.clear();
       const fx = fBis(x0), fp = fpBis(x0), x1 = step(x0);
       p.curve(fBis, { stroke: C.slate, w: 2.8, n: 240 });
       p.line(x0, 0, x0, fx, { stroke: C.muted, w: 1.2, dash: "4 4", op: 0.75 });
@@ -1555,6 +1571,7 @@
     const lg = (v) => Math.log(Math.max(v, 1e-17)) / Math.LN10;
     const fmtE = (v) => v <= 1e-15 ? "< 10⁻¹⁶" : sci(v, 2);
     function draw() {
+      p.clear();
       if (showB) {
         p.seg(eB.slice(0, k + 1).map((v, i) => [i, lg(v)]), { stroke: C.teal, w: 2.5 });
         for (let i = 0; i <= k; i++) p.dot(i, lg(eB[i]), { r: i === k ? 6 : 4.4, fill: C.teal, stroke: C.card, w: 1.5 });
@@ -1594,6 +1611,7 @@
     ctx.btn("x₀ = 0,8 (аластайды)", () => { x0 = 0.8; sl.set(0.8); draw(); }, "sm");
     const F = (v) => isFinite(v) ? num(v, 5) : "∞";
     function draw() {
+      p.clear();
       const xs = newtSeq(fBad, fpBad, x0, 4);
       const fx = fBad(x0);
       const x1 = xs.length > 1 ? xs[1] : NaN;
@@ -1661,6 +1679,7 @@
     ]);
     ctx.note("A нүктесінен <b>хорда</b> (алтын) жүргізіледі — ол Ox осін <b>a₁</b> нүктесінде қияды. B нүктесінен <b>жанама</b> (көк) жүргізіледі — ол Ox осін <b>b₁</b> нүктесінде қияды. Жаңа кесінді <b>[a₁; b₁]</b> ескі [a; b] кесіндісінің ішінде жатыр және екі жақтан да қысқарған. A және B нүктелерін сүйреп көріңіз.");
     function draw() {
+      p.clear();
       const fa = fBis(a), fb = fBis(b);
       const a1 = a - fa * (b - a) / (fb - fa);
       const b1 = b - fb / fpBis(b);
@@ -1737,6 +1756,7 @@
     ctx.btn("⟲ Бастау", () => { k = 0; sl.set(0); draw(); }, "sm");
     ctx.btn("Барлығы", () => { k = maxK; sl.set(maxK); draw(); }, "sm");
     function draw() {
+      p.clear();
       p.curve(fBis, { stroke: C.slate, w: 2.8, n: 240 });
       // барлық кесінділер (ағымдағысы ерекшеленеді)
       for (let i = 0; i <= k; i++) {
@@ -1856,6 +1876,7 @@
     }, { ms: 620, atEnd: () => k >= N, reset: () => { k = 0; slK.set(0); draw(); } });
     const lg = (v) => Math.log(Math.max(v, 1e-17)) / Math.LN10;
     function draw() {
+      p.clear();
       const eps = Math.pow(10, le), cnt = counts(eps);
       // ε сызығы
       p.hline(le, { stroke: C.gold, w: 1.8, dash: "8 4" });
@@ -1931,6 +1952,7 @@
       S("path", { d: "M" + pts.map((q) => q[0].toFixed(1) + " " + q[1].toFixed(1)).join("L") + "Z", fill, stroke: C.card, "stroke-width": 1.3 }, p.gTop);
     }
     function draw() {
+      p.clear();
       // түзулер: 4x₁ + x₂ = 9 (көк), x₁ + 3x₂ = 8 (алтын)
       p.curve((x) => (9 - 4 * x), { stroke: C.blue, w: 2.8, n: 80 });
       p.curve((x) => (8 - x) / 3, { stroke: C.gold, w: 2.8, n: 80 });
@@ -2018,6 +2040,7 @@
     const lg = (v) => Math.log(Math.max(v, 1e-17)) / Math.LN10;
     function y0Clamp() { return -8.45; }
     function draw() {
+      p.clear();
       const eps = Math.pow(10, le), lq = log10(q);
       const need = Math.max(1, Math.ceil(Math.log(eps) / Math.log(q) - 1e-12));
       // пресеттер (ағымдағы q-дан өзгешелері ғана)
@@ -2205,6 +2228,7 @@
     const lg = (v) => Math.log(Math.max(v, 1e-17)) / Math.LN10;
     const steps = (e) => { for (let i = 1; i <= N; i++) if (e[i] <= 1e-6) return i; return ">" + N; };
     function draw() {
+      p.clear();
       if (showJ) {
         p.seg(eJ.slice(0, k + 1).map((v, i) => [i, lg(v)]), { stroke: C.teal, w: 2.5 });
         for (let i = 0; i <= k; i++) p.dot(i, lg(eJ[i]), { r: i === k ? 6 : 4.3, fill: C.teal, stroke: C.card, w: 1.5 });

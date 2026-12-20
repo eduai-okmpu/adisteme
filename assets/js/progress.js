@@ -4,6 +4,7 @@
   "use strict";
 
   const KEY = "sea_v4_progress";
+  function storeKey() { return U.userKey(KEY); }
   const CHAPTERS = BOOK.chapters || [];
   const TOTAL_SECTIONS = CHAPTERS.reduce((s, c) => s + c.sections.length, 0);
   const TOTAL_PROB = (window.PROBLEMS || []).length;
@@ -11,13 +12,13 @@
   function blank() { return { read: {}, probs: {}, last: null }; }
   function load() {
     try {
-      const d = JSON.parse(localStorage.getItem(KEY) || "null");
+      const d = JSON.parse(localStorage.getItem(storeKey()) || "null");
       if (d && typeof d === "object") return Object.assign(blank(), d);
     } catch (e) { /* ignore */ }
     return blank();
   }
   let data = load();
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { /* ignore */ } }
+  function save() { try { localStorage.setItem(storeKey(), JSON.stringify(data)); } catch (e) { /* ignore */ } }
 
   /* ---------- есептеулер ---------- */
   function sectionsRead() {
@@ -243,8 +244,11 @@
 
   window.Progress = {
     init() { data = load(); updatePill(); },
+    reload() { leaveChapter(); data = load(); updatePill(); },
     visit, onQuiz, onProblem, checkChapter, leaveChapter,
     renderHome, renderDashboard, markToc, updatePill, markSection,
+    parts: () => parts(),
+    getLast: () => data.last || null,
     percent: () => parts().pct,
   };
 })();

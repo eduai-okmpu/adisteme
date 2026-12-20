@@ -79,6 +79,7 @@
     html += link("#/glossary", "Aa", "", "Терминдер сөздігі", "қазақша · орысша · ағылшынша", " tool");
     html += link("#/formulas", "ƒ", "", "Формулалар парағы", "жиынтық анықтамалық", " tool");
     html += link("#/progress", "◔", "", "Оқу прогресі", "жеке күнделік", " tool");
+    html += link("#/account", "◉", "", "Аккаунт", "тіркелу және профиль", " tool");
     html += `</div>`;
     nav.innerHTML = html;
   }
@@ -112,6 +113,7 @@
     if (a === "formulas") return { name: "formulas", path: "/formulas" };
     if (a === "qr") return { name: "qr", path: "/qr" };
     if (a === "progress") return { name: "progress", path: "/progress" };
+    if (a === "account") return { name: "account", path: "/account" };
     if (a === "ch" && b) return { name: "chapter", num: b, anchor: c || "", path: "/ch/" + b };
     if (a === "goto" && b) return { name: "goto", id: b };
     return { name: "notfound", path: "/" + parts.join("/") };
@@ -132,6 +134,7 @@
       case "formulas": return Content.formulas();
       case "qr": return Content.qr();
       case "progress": return Content.progressPage();
+      case "account": return Content.account();
       default: return Content.notFound();
     }
   }
@@ -157,6 +160,7 @@
     view.innerHTML = page.html;
     if (page.blocks) Content.hydrate(view, page.blocks);
     if (page.after) page.after(view);
+    if (window.Account) Account.syncTopbar();
     if (window.Typing) Typing.scan(view);
     document.title = (page.title ? page.title + " · " : "") + "Сандық есептеу әдістері";
 
@@ -290,6 +294,10 @@
   /* ---------- іске қосу ---------- */
   initTheme();
   buildNav();
+  if (window.Account) Account.init(() => {
+    if (window.Progress) Progress.reload();
+    render();
+  });
   if (window.Progress) Progress.init();
   if (window.Typing) Typing.init();
   window.addEventListener("hashchange", render);

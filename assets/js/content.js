@@ -342,6 +342,11 @@
             <div class="card-title">Кітаппен жұмыс істеу тәртібі</div>
             <div class="card-meta">Шартты белгілер кестесі және оқырманға арналған нұсқаулық.</div>
           </a>
+          <a class="card tool" href="#/account" style="--accent:var(--gold-deep)">
+            <div class="card-top"><span class="card-num">◉ Аккаунт</span><span class="card-kind">тіркелу</span></div>
+            <div class="card-title">Тіркелу және жеке профиль</div>
+            <div class="card-meta">Аккаунт ашып кіріңіз: оқу прогресі, тест нәтижелері мен есептер белгілері сізге жеке сақталады.</div>
+          </a>
         </div>
       </div>
 
@@ -510,6 +515,14 @@
     };
   };
 
+  Content.account = function () {
+    return {
+      title: "Аккаунт",
+      html: Account.pageHtml(),
+      after(view) { Account.mount(view); },
+    };
+  };
+
   Content.chapter = function (num) {
     const ch = BOOK.chapters.find((c) => String(c.num) === String(num));
     if (!ch) return null;
@@ -663,6 +676,7 @@
     parts.push(`<div class="toc-group"><div class="side-group-label">Құралдар</div>`);
     parts.push(row("#/lab", "Зертхана — әдістер калькуляторлары", "⚗", "", true));
     parts.push(row("#/progress", "Оқу прогресі", "◔", "", true));
+    parts.push(row("#/account", "Аккаунт — тіркелу және жеке профиль", "◉", "", true));
     parts.push(row("#/qr", "QR код · толық интерактивті веб-нұсқа", "▦", "", true));
     parts.push(`</div>`);
     return {

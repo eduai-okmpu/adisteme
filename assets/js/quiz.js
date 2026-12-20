@@ -5,15 +5,14 @@
 
   const LET = ["а", "б", "в", "г"];
   const STORE = "sea_v4_quiz";
-  let STORE_RESET = false;
   const Quiz = {};
+  function storeKey() { return U.userKey(STORE); }
 
   function loadAll() {
-    if (STORE_RESET) return {};
-    try { return JSON.parse(localStorage.getItem(STORE) || "{}") || {}; } catch (e) { return {}; }
+    try { return JSON.parse(localStorage.getItem(storeKey()) || "{}") || {}; } catch (e) { return {}; }
   }
   function saveAll(obj) {
-    try { localStorage.setItem(STORE, JSON.stringify(obj)); } catch (e) { /* ignore */ }
+    try { localStorage.setItem(storeKey(), JSON.stringify(obj)); } catch (e) { /* ignore */ }
   }
   function saveState(title, sel) {
     const all = loadAll();
@@ -162,8 +161,7 @@
   /* Сақтау қабатының көмекші интерфейсі (прогрес тақтасы үшін) */
   Quiz._load = loadAll;
   Quiz._clear = function () {
-    try { localStorage.removeItem(STORE); } catch (e) { /* ignore */ }
-    STORE_RESET = true;
+    try { localStorage.removeItem(storeKey()); } catch (e) { /* ignore */ }
     if (window.Progress) Progress.onQuiz();
   };
 
