@@ -138,13 +138,9 @@
     toastTimer = setTimeout(() => { t.hidden = true; }, 2200);
   };
 
-  /* ---------- буферге көшіру ---------- */
-  U.copy = function (text) {
-    const done = () => U.toast("LaTeX көшірілді: " + (text.length > 46 ? text.slice(0, 46) + "…" : text));
-    if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(text).then(done, () => fallback());
-    } else fallback();
-    function fallback() {
+  U.copyText = function (text, okMsg) {
+    const done = () => U.toast(okMsg || "Көшірілді");
+    const fallback = () => {
       const ta = document.createElement("textarea");
       ta.value = text;
       ta.style.cssText = "position:fixed;left:-9999px;top:0";
@@ -152,7 +148,15 @@
       ta.select();
       try { document.execCommand("copy"); done(); } catch (e) { U.toast("Көшіру мүмкін болмады"); }
       ta.remove();
-    }
+    };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else fallback();
+  };
+
+  /* ---------- буферге көшіру ---------- */
+  U.copy = function (text) {
+    U.copyText(text, "LaTeX көшірілді: " + (text.length > 46 ? text.slice(0, 46) + "…" : text));
   };
 
   /* ---------- KaTeX ---------- */

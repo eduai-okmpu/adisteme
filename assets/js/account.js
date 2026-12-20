@@ -167,7 +167,7 @@
       if (av) av.textContent = initials(u.name);
       if (lab) lab.textContent = firstName(u.name);
       btn.title = `${u.name} · жеке профиль`;
-      btn.setAttribute("aria-label", `Аккаунт: ${u.name}`);
+      btn.setAttribute("aria-label", `${initials(u.name)}, ${u.name} — аккаунт`);
     } else {
       if (av) av.textContent = "";
       if (lab) lab.textContent = "Кіру";
@@ -188,6 +188,7 @@
         <div class="rule-gold"></div>
       </header>
       <div id="account-box" class="account-box no-type"></div>
+      <div id="pwa-box" class="pwa-box no-type"></div>
     </div>`;
   };
 
@@ -286,6 +287,7 @@
         <div class="profile-actions">
           <a class="btn primary" href="${U.esc(contHref)}">${U.esc(contLabel)}</a>
           <a class="btn" href="#/progress">Толық прогрес</a>
+          <a class="btn" href="#/certificate">Сертификат / PDF</a>
           <a class="btn" href="#/quiz">Тест тапсыру</a>
           <button class="btn ghost danger" type="button" id="acc-delete" title="Аккаунтты және оның деректерін біржола жою" style="margin-left:auto">Аккаунтты жою</button>
         </div>

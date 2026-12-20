@@ -347,6 +347,21 @@
             <div class="card-title">Тіркелу және жеке профиль</div>
             <div class="card-meta">Аккаунт ашып кіріңіз: оқу прогресі, тест нәтижелері мен есептер белгілері сізге жеке сақталады.</div>
           </a>
+          <a class="card tool" href="#/generator" style="--accent:var(--teal)">
+            <div class="card-top"><span class="card-num">⟳ Генератор</span><span class="card-kind">шексіз жаттығу</span></div>
+            <div class="card-title">Есеп генераторы</div>
+            <div class="card-meta">Кездейсоқ коэффициенттермен жаңа есептер: қателіктер, қақ бөлу, Ньютон, хордалар және Якоби шарты. Жауап бірден тексеріледі.</div>
+          </a>
+          <a class="card tool" href="#/certificate" style="--accent:var(--gold-deep)">
+            <div class="card-top"><span class="card-num">✦ Сертификат</span><span class="card-kind">PDF</span></div>
+            <div class="card-title">Сертификат және нәтиже есебі</div>
+            <div class="card-meta">Оқу прогресіңіз бойынша сертификат пен толық нәтиже есебін PDF болып жүктеңіз немесе басып шығарыңыз.</div>
+          </a>
+          <a class="card tool" href="#/teacher" style="--accent:var(--slate)">
+            <div class="card-top"><span class="card-num">▤ Мұғалім</span><span class="card-kind">журнал</span></div>
+            <div class="card-title">Мұғалім панелі</div>
+            <div class="card-meta">Сынып журналын құрып, оқушылардың нәтиже кодтарын қосыңыз: прогресс, тесттер, есептер, CSV және басып шығару.</div>
+          </a>
         </div>
       </div>
 
@@ -360,8 +375,9 @@
             <p class="qr-title">Кітапты телефоннан оқыңыз</p>
             <p>Осы беттің мекенжайы — кітаптағы QR кодқа сілтейтін толық интерактивті веб-нұсқа.
             Барлық ${st.figures} сурет интерактивті: параметрлерді жылжытып, қисықтарды сүйреп, графиктерді
-            үлкейтіп зерттеуге болады. ${st.tests} тест, ${st.problems} қолданбалы есеп, глоссарий және
-            формулалар парағы — бір сайтта.</p>
+            үлкейтіп зерттеуге болады. ${st.tests} тест, ${st.problems} қолданбалы есеп, глоссарий,
+            формулалар парағы, есеп генераторы, сертификат пен мұғалім панелі — бір сайтта. Сайтты
+            қосымша ретінде орнатып, интернетсіз де оқуға болады.</p>
             <p class="qr-url-line"><a class="qr-link" href="${U.esc(meta.url)}" target="_blank" rel="noopener">${U.esc(meta.url)}</a></p>
             <p class="qr-actions"><a class="btn" href="#/qr">QR бетін ашу</a></p>
           </div>
@@ -491,8 +507,8 @@
           <div class="qr-text">
             <p class="qr-title">Телефон камерасымен сканерлеңіз</p>
             <p class="qr-url-line"><a class="qr-link" href="${U.esc(meta.url)}" target="_blank" rel="noopener">${U.esc(meta.url)}</a></p>
-            <p>Сайтта: алғы сөз, 6 тарау, қосымшалар мен әдебиеттердің толық мәтіні; барлық 25 суреттің интерактивті нұсқалары (параметрлерді жылжыту, қисықтарды сүйру, zoom/pan, нүктелерді бақылау); 24 интерактивті тест; 22 қолданбалы есеп; глоссарий; формулалар парағы; іздеу; оқу прогресі; түнгі режим; скроллдағы жазу әсері.</p>
-            <p class="qr-actions"><a class="btn primary" href="#/">Басты бетке өту</a></p>
+            <p>Сайтта: алғы сөз, 6 тарау, қосымшалар мен әдебиеттердің толық мәтіні; барлық 25 суреттің интерактивті нұсқалары (параметрлерді жылжыту, қисықтарды сүйру, zoom/pan, нүктелерді бақылау); 24 интерактивті тест; 22 қолданбалы есеп; глоссарий; формулалар парағы; іздеу; оқу прогресі; түнгі режим; скроллдағы жазу әсері; жергілікті аккаунт; сертификат және нәтиже PDF; мұғалім панелі (сынып журналы); есеп генераторы; офлайн режим мен орнату (PWA).</p>
+            <p class="qr-actions"><a class="btn primary" href="#/">Басты бетке өту</a> <a class="btn" href="#/account">Аккаунт және орнату</a></p>
           </div>
         </div>
       </div>`,
@@ -519,7 +535,31 @@
     return {
       title: "Аккаунт",
       html: Account.pageHtml(),
-      after(view) { Account.mount(view); },
+      after(view) { Account.mount(view); if (window.PWA) PWA.mount(view); },
+    };
+  };
+
+  Content.certificate = function () {
+    return {
+      title: "Сертификат және нәтиже PDF",
+      html: Results.pageHtml(),
+      after(view) { Results.mount(view); },
+    };
+  };
+
+  Content.generator = function () {
+    return {
+      title: "Есеп генераторы",
+      html: Generator.pageHtml(),
+      after(view) { Generator.mount(view); },
+    };
+  };
+
+  Content.teacher = function () {
+    return {
+      title: "Мұғалім панелі",
+      html: Teacher.pageHtml(),
+      after(view) { Teacher.mount(view); },
     };
   };
 
@@ -677,6 +717,9 @@
     parts.push(row("#/lab", "Зертхана — әдістер калькуляторлары", "⚗", "", true));
     parts.push(row("#/progress", "Оқу прогресі", "◔", "", true));
     parts.push(row("#/account", "Аккаунт — тіркелу және жеке профиль", "◉", "", true));
+    parts.push(row("#/generator", "Есеп генераторы — кездейсоқ есептер", "⟳", "", true));
+    parts.push(row("#/certificate", "Сертификат және нәтиже PDF", "✦", "", true));
+    parts.push(row("#/teacher", "Мұғалім панелі — сынып журналы", "▤", "", true));
     parts.push(row("#/qr", "QR код · толық интерактивті веб-нұсқа", "▦", "", true));
     parts.push(`</div>`);
     return {

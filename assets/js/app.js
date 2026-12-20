@@ -80,6 +80,9 @@
     html += link("#/formulas", "ƒ", "", "Формулалар парағы", "жиынтық анықтамалық", " tool");
     html += link("#/progress", "◔", "", "Оқу прогресі", "жеке күнделік", " tool");
     html += link("#/account", "◉", "", "Аккаунт", "тіркелу және профиль", " tool");
+    html += link("#/generator", "⟳", "", "Есеп генераторы", "кездейсоқ есептер", " tool");
+    html += link("#/certificate", "✦", "", "Сертификат және PDF", "нәтиже есебі", " tool");
+    html += link("#/teacher", "▤", "", "Мұғалім панелі", "сынып журналы", " tool");
     html += `</div>`;
     nav.innerHTML = html;
   }
@@ -114,6 +117,9 @@
     if (a === "qr") return { name: "qr", path: "/qr" };
     if (a === "progress") return { name: "progress", path: "/progress" };
     if (a === "account") return { name: "account", path: "/account" };
+    if (a === "generator") return { name: "generator", path: "/generator" };
+    if (a === "certificate") return { name: "certificate", path: "/certificate" };
+    if (a === "teacher") return { name: "teacher", path: "/teacher" };
     if (a === "ch" && b) return { name: "chapter", num: b, anchor: c || "", path: "/ch/" + b };
     if (a === "goto" && b) return { name: "goto", id: b };
     return { name: "notfound", path: "/" + parts.join("/") };
@@ -135,6 +141,9 @@
       case "qr": return Content.qr();
       case "progress": return Content.progressPage();
       case "account": return Content.account();
+      case "generator": return Content.generator();
+      case "certificate": return Content.certificate();
+      case "teacher": return Content.teacher();
       default: return Content.notFound();
     }
   }
@@ -161,6 +170,7 @@
     if (page.blocks) Content.hydrate(view, page.blocks);
     if (page.after) page.after(view);
     if (window.Account) Account.syncTopbar();
+    if (window.PWA) PWA.updateUI();
     if (window.Typing) Typing.scan(view);
     document.title = (page.title ? page.title + " · " : "") + "Сандық есептеу әдістері";
 
@@ -258,7 +268,7 @@
     lightboxImg.alt = alt || "";
     lightbox.hidden = false;
   }
-  function closeLightbox() { lightbox.hidden = true; lightboxImg.src = ""; }
+  function closeLightbox() { lightbox.hidden = true; lightboxImg.removeAttribute("src"); }
   lightbox.addEventListener("click", (e) => {
     if (e.target === lightbox || e.target.closest(".lightbox-close")) closeLightbox();
   });
@@ -300,6 +310,7 @@
   });
   if (window.Progress) Progress.init();
   if (window.Typing) Typing.init();
+  if (window.PWA) PWA.init();
   window.addEventListener("hashchange", render);
   window.addEventListener("resize", () => setTimeout(updateBar, 60));
   render();

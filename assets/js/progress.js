@@ -49,6 +49,7 @@
     if (!pill) return;
     const p = parts();
     pill.querySelector(".prog-pill-num").textContent = p.pct + "%";
+    pill.setAttribute("aria-label", `Оқу прогресі: ${p.pct}%`);
     pill.style.setProperty("--p", p.pct);
     pill.title = `Оқу прогресі: ${p.pct}% · § ${p.sec}/${TOTAL_SECTIONS} · тест ${p.q.done}/${p.q.total} · есеп ${p.pr}/${TOTAL_PROB}`;
     const dash = document.getElementById("progress-dash");
@@ -122,6 +123,32 @@
     track = { ch, heads, handler };
     window.addEventListener("scroll", handler, { passive: true });
     handler();
+  }
+
+  /* ---------- толық нәтиже суреттемесі (сертификат/есеп/мұғалім панелі) ---------- */
+  function summary() {
+    const p = parts();
+    const chapters = CHAPTERS.map((c) => {
+      const r = data.read[c.num] || [];
+      const n = c.sections.filter((s) => r.indexOf(s.anchor) !== -1).length;
+      return {
+        num: c.num, title: c.title, read: n, total: c.sections.length,
+        pct: Math.round(n / Math.max(1, c.sections.length) * 100),
+      };
+    });
+    const loaded = window.Quiz && Quiz._load ? Quiz._load() : {};
+    const quiz = (window.QUIZ || []).map((t) => {
+      const sel = loaded[t.title] || [];
+      let ok = 0, done = 0;
+      t.questions.forEach((q, i) => {
+        if (sel[i] != null && sel[i] >= 0) { done++; if (sel[i] === q.correct) ok++; }
+      });
+      return {
+        title: t.title, ok, done, total: t.questions.length,
+        pct: Math.round(ok / Math.max(1, t.questions.length) * 100),
+      };
+    });
+    return { p, chapters, quiz, totalSec: TOTAL_SECTIONS, totalProb: TOTAL_PROB };
   }
 
   /* ---------- басты беттегі «Жалғастыру» ---------- */
@@ -208,6 +235,7 @@
             </div>
             <div class="prog-actions">
               ${data.last ? `<a class="btn primary" href="${U.esc(data.last.hash)}">Оқуды жалғастыру: ${U.esc(data.last.label || "")}</a>` : `<a class="btn primary" href="#/preface">Оқуды бастау</a>`}
+              <a class="btn" href="#/certificate">Сертификат / нәтиже PDF</a>
               <button class="btn ghost" type="button" id="prog-reset">Прогресті тазалау</button>
             </div>
           </div>
@@ -248,6 +276,7 @@
     visit, onQuiz, onProblem, checkChapter, leaveChapter,
     renderHome, renderDashboard, markToc, updatePill, markSection,
     parts: () => parts(),
+    summary,
     getLast: () => data.last || null,
     percent: () => parts().pct,
   };
