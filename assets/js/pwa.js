@@ -89,7 +89,7 @@
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M12 3v11m0 0 4-4m-4 4-4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 16.5v2A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5v-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
       </div>
       <div class="pwa-body">
-        <h3>Қосымша ретінде орнату және офлайн оқу</h3>
+        <h2>Қосымша ретінде орнату және офлайн оқу</h2>
         <p>Сайтты телефонға немесе компьютерге қосымша ретінде орнатыңыз: ол жеке терезеде ашылып, интернетсіз де кітаптың мәтіні, интерактивті суреттер, тесттер және барлық беттер жергілікті кэштен жүктеледі.</p>
         <p class="pwa-status" data-pwa-status role="status">${U.esc(PWA.statusText())}</p>
         <div class="pwa-actions">

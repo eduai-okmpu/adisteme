@@ -548,7 +548,7 @@ html.offline body::after {
   background: var(--teal-soft); color: var(--teal); display: grid; place-items: center;
 }
 .pwa-body { min-width: 0; flex: 1; }
-.pwa-body h3 { margin: 0 0 4px; font-family: var(--serif); font-size: 19px; line-height: 1.25; }
+.pwa-body h2 { margin: 0 0 4px; font-family: var(--serif); font-size: 19px; line-height: 1.25; }
 .pwa-body p { margin: 0 0 8px; font-family: var(--sans); font-size: 12.5px; line-height: 1.55; color: var(--muted); }
 .pwa-body .pwa-status { color: var(--teal); font-weight: 700; }
 .pwa-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 4px; }

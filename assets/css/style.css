@@ -10,8 +10,8 @@
   --card: #FFFDF9;
   --ink: #17202C;
   --ink-2: #33404E;
-  --muted: #6B7785;
-  --faint: #8C96A1;
+  --muted: #616D79;
+  --faint: #64707C;
   --hair: #DDD5C6;
   --hair-soft: #EAE4D8;
   --gold: #A98548;
@@ -102,7 +102,7 @@ button { font: inherit; color: inherit; }
 .side-group { margin-bottom: 18px; }
 .side-group-label {
   font-family: var(--sans); font-size: 10px; letter-spacing: .2em; text-transform: uppercase;
-  color: #71818F; padding: 0 12px 8px;
+  color: #8292A0; padding: 0 12px 8px;
 }
 .side-link {
   display: flex; align-items: center; gap: 10px;
