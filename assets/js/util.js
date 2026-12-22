@@ -24,6 +24,14 @@
     const n = text.length;
     while (i < n) {
       const c = text[i];
+      if (c === "$") {
+        const j = text.indexOf("$", i + 1);
+        if (j > i + 1) {
+          flush();
+          out.push({ text: text.slice(i + 1, j), b: bold, sub: false, sup: false, tex: true });
+          i = j + 1; continue;
+        }
+      }
       if (c === "*" && i + 1 < n && text[i + 1] === "*") {
         flush(); bold = !bold; state = { b: bold, sub: false, sup: false };
         i += 2; continue;
@@ -65,7 +73,14 @@
   };
 
   U.rich = function (text) {
-    return U.parseRich(text).map((seg) => {
+    return U.parseRich(text).map((s0, idx, list) => {
+      const seg = list[idx];
+      if (seg.tex) {
+        // формуладан кейінгі тыныс белгісі келесі жолға жалғыз түспеуі үшін формуламен бірге теріледі
+        const nx = list[idx + 1], m = nx && !nx.tex && /^[.,;:]/.exec(nx.text);
+        if (m) list[idx + 1] = Object.assign({}, nx, { text: nx.text.slice(1) });
+        return U.tex(seg.text + (m ? "{" + m[0] + "}" : ""), false);
+      }
       let e = U.linkify(U.esc(seg.text));
       if (seg.sub) e = `<sub>${e}</sub>`;
       if (seg.sup) e = `<sup>${e}</sup>`;
@@ -74,8 +89,30 @@
     }).join("");
   };
 
+  /* LaTeX → қарапайым мәтін (іздеу, alt және aria-label үшін) */
+  const TEX_SYM = {
+    cdot: "·", times: "×", le: "≤", ge: "≥", ne: "≠", approx: "≈", to: "→", pm: "±", in: "∈",
+    Delta: "Δ", delta: "δ", varepsilon: "ε", xi: "ξ", pi: "π", rho: "ρ", lambda: "λ", eta: "η",
+    infty: "∞", sum: "Σ", ldots: "…", cdots: "…", dots: "…", quad: " ", qquad: " ", Rightarrow: "⇒",
+    lvert: "|", rvert: "|", lVert: "‖", rVert: "‖", cos: "cos", sin: "sin", log: "log", ln: "ln",
+    max: "max", min: "min", det: "det", left: "", right: "", displaystyle: "", ast: "*",
+  };
+  U.texPlain = function (tex) {
+    let s = String(tex).replace(/\{,\}/g, ",").replace(/\\[,;:! ]/g, " ").replace(/\\%/g, "%");
+    let prev;
+    do {
+      prev = s;
+      s = s.replace(/\\d?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, "($1)/($2)")
+        .replace(/\\sqrt\s*(?:\[([^\]]*)\])?\s*\{([^{}]*)\}/g, "√($2)")
+        .replace(/\\(?:text|mathrm|begin|end|operatorname)\{([^{}]*)\}/g, " ")
+        .replace(/([_^])\{([^{}]*)\}/g, "$2");
+    } while (s !== prev);
+    return s.replace(/\\([A-Za-z]+)/g, (m, k) => (k in TEX_SYM ? TEX_SYM[k] : " "))
+      .replace(/[{}\\_^&]/g, "").replace(/\s+/g, " ").trim();
+  };
+
   U.plain = function (text) {
-    return U.parseRich(text).map((s) => s.text).join("");
+    return U.parseRich(text).map((s) => (s.tex ? U.texPlain(s.text) : s.text)).join("");
   };
 
   U.el = function (tag, attrs, html) {

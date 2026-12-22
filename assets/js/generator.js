@@ -33,7 +33,7 @@
     const n = ri(1, 3);
     const int = ri(1, 9);
     const digits = [1, 2, 3, 4, 6, 7, 8, 9];
-    const d = [ri(0, 3), ri(0, 3), ri(0, 3), ri(0, 3)].map((i) => digits[i]);
+    const d = [ri(0, 7), ri(0, 7), ri(0, 7), ri(0, 7)].map((i) => digits[i]);
     const X = int * 10000 + d[0] * 1000 + d[1] * 100 + d[2] * 10 + d[3];
     const F = Math.pow(10, 4 - n);
     const rounded = Math.round(X / F);
@@ -80,15 +80,15 @@
     } while (!(f(a, c, d) < 0 && f(b, c, d) > 0) && tries < 400);
     if (!(f(a, c, d) < 0 && f(b, c, d) > 0)) { a = -1; b = 2; c = 1; d = 2; }
     const eps = pick([0.1, 0.05, 0.01, 0.001, 0.0001]);
-    const ratio = (b - a) / eps;
+    const ratio = (b - a) / (2 * eps);
     const val = Math.log2(ratio);
     const n = Math.ceil(val - 1e-12);
     const fa = f(a, c, d), fb = f(b, c, d);
     const stem = `<p>${U.tex("f(x) = " + polyTex(c, d), false)} теңдеуінің ${U.tex("[" + a + "; " + b + "]", false)} кесіндісіндегі түбірін <b>қақ бөлу әдісімен</b> ${U.tex("\\varepsilon = " + String(eps).replace(".", ","), false)} дәлдікпен табу үшін ең аз неше итерация қажет?</p>
-      <p class="gen-hintline">Жауапты бүтін санмен беріңіз. Қажетті формула: ${U.tex("n \\ge \\log_2 \\dfrac{b-a}{\\varepsilon}", false)}.</p>`;
-    const solution = `<p>Кесінді ұштарындағы мәндер: ${U.tex("f(" + a + ") = " + fa + " < 0", false)}, ${U.tex("f(" + b + ") = " + fb + " > 0", false)} — тамыр белгісі қарама-қарсы.</p>
-      <p>Кесінді ұзындығы: ${U.tex("b - a = " + (b - a), false)}. Қақ бөлу әр қадамда кесіндіні екі есе қысқартады, сондықтан</p>
-      <p>${U.tex("n \\ge \\log_2 \\dfrac{" + (b - a) + "}{" + String(eps).replace(".", ",") + "} = \\log_2 " + (Math.round(ratio * 1000) / 1000).toString().replace(".", ",") + " \\approx " + mf(val, 3), true)}</p>
+      <p class="gen-hintline">Жауапты бүтін санмен беріңіз. Қажетті формула: ${U.tex("n \\ge \\log_2 \\dfrac{b-a}{2\\varepsilon}", false)}.</p>`;
+    const solution = `<p>Кесінді ұштарындағы мәндер: ${U.tex("f(" + a + ") = " + fa + " < 0", false)}, ${U.tex("f(" + b + ") = " + fb + " > 0", false)} — таңбалары қарама-қарсы.</p>
+      <p>Кесінді ұзындығы: ${U.tex("b - a = " + (b - a), false)}. Қақ бөлу әр қадамда кесіндіні екі есе қысқартады, ал жауап ретінде соңғы кесіндінің ортасы алынады, сондықтан</p>
+      <p>${U.tex("n \\ge \\log_2 \\dfrac{" + (b - a) + "}{2\\cdot " + String(eps).replace(".", ",") + "} = \\log_2 " + (Math.round(ratio * 1000) / 1000).toString().replace(".", ",") + " \\approx " + mf(val, 3), true)}</p>
       <p class="gen-ansline">Ең аз итерация саны: <b>${n}</b>.</p>`;
     return {
       type: "bisection", label: "Қақ бөлу", stem, solution,
@@ -125,7 +125,7 @@
     const x1 = lo - fLo * (hi - lo) / (fHi - fLo);
     const stem = `<p>${U.tex("f(x) = x^2 - " + root, false)} теңдеуінің ${U.tex("[" + lo + "; " + hi + "]", false)} кесіндісіндегі түбірін <b>хордалар әдісімен</b> табуда алғашқы жуықтауды ${U.tex("x_1", false)} есептеңіз.</p>
       <p class="gen-hintline">${U.tex("x_1 = a - \\dfrac{f(a)\\,(b-a)}{f(b)-f(a)}", false)}. Жауапты 4 таңбаға дейін дөңгелектеңіз.</p>`;
-    const solution = `<p>${U.tex("f(a) = f(" + lo + ") = " + fLo + ", \\quad f(b) = f(" + hi + ") = " + fHi, false)}. Тамыр белгісі қарама-қарсы, сондықтан хорда кесіндіні қиып өтеді.</p>
+    const solution = `<p>${U.tex("f(a) = f(" + lo + ") = " + fLo + ", \\quad f(b) = f(" + hi + ") = " + fHi, false)}. Таңбалары қарама-қарсы, сондықтан хорда осьті кесіндінің ішінде қияды.</p>
       <p>${U.tex("x_1 = " + lo + " - \\dfrac{(" + fLo + ")\\cdot(" + (hi - lo) + ")}{" + fHi + " - (" + fLo + ")} \\approx " + mf(x1, 4), true)}</p>
       <p class="gen-ansline">Жауабы: ${U.tex("x_1 \\approx " + mf(x1, 4), false)}.</p>`;
     return {
@@ -134,7 +134,7 @@
     };
   }
 
-  /* ---------- 5. Якоби жинақтылығы: қатаң диагональдық басымдық ---------- */
+  /* ---------- 5. Якоби жинақтылығы: қатаң диагональдік басымдық ---------- */
   function makeDominance() {
     const wantDominant = Math.random() < 0.55;
     let A;
@@ -152,18 +152,18 @@
     const isDom = [0, 1, 2].every((i) => A[i][i] > sums[i]);
     const tex = "A = \\begin{pmatrix}" + A.map((r) => r.join(" & ")).join(" \\\\ ") + "\\end{pmatrix}";
     const stem = `<p>Берілген матрица үшін ${U.tex(tex, true)}</p>
-      <p>Якоби әдісінің жинақтылығының жеткілікті шарты — <b>қатаң диагональдық басымдық</b>:</p>
+      <p>Якоби әдісінің жинақтылығының жеткілікті шарты — <b>қатаң диагональдік басымдық</b>:</p>
       <p>${U.tex("|a_{ii}| > \\sum_{j \\ne i} |a_{ij}|, \\quad i = 1, 2, 3", true)}</p>
       <p>Бұл шарт берілген матрица үшін орындала ма?</p>`;
     const rows = A.map((row, i) => {
       const ok = row[i] > sums[i];
-      return `<li>${i + 1}-жол: ${U.tex("|a_{${i + 1}${i + 1}}| = " + row[i] + (ok ? " > " : " \\le ") + sums[i] + " = \\sum_{j \\ne " + (i + 1) + "} |a_{" + (i + 1) + "j}|", false)} — ${ok ? "орындалады ✓" : "орындалмайды ✗"}</li>`;
+      return `<li>${i + 1}-жол: ${U.tex("|a_{" + (i + 1) + (i + 1) + "}| = " + row[i] + (ok ? " > " : " \\le ") + sums[i] + " = \\sum_{j \\ne " + (i + 1) + "} |a_{" + (i + 1) + "j}|", false)} — ${ok ? "орындалады ✓" : "орындалмайды ✗"}</li>`;
     }).join("");
     const solution = `<ul class="gen-sol-list">${rows}</ul>
-      <p>Қатаң диагональдық басымдық барлық үш жолда орындалуы керек. Демек, шарт <b>${isDom ? "орындалады (Иә)" : "орындалмайды (Жоқ)"}</b>.</p>`;
+      <p>Қатаң диагональдік басымдық барлық үш жолда орындалуы керек. Демек, шарт <b>${isDom ? "орындалады (Иә)" : "орындалмайды (Жоқ)"}</b>.</p>`;
     return {
       type: "dominance", label: "Якоби шарты", stem, solution,
-      fields: [{ key: "ans", label: "Қатаң диагональдық басымдық орындала ма?", kind: "choice", expected: isDom ? 0 : 1, choices: ["Иә, орындалады", "Жоқ, орындалмайды"] }],
+      fields: [{ key: "ans", label: "Қатаң диагональдік басымдық орындала ма?", kind: "choice", expected: isDom ? 0 : 1, choices: ["Иә, орындалады", "Жоқ, орындалмайды"] }],
     };
   }
 
@@ -360,7 +360,7 @@
             <button type="button" class="gen-reset" id="gen-reset" title="Статистиканы тазалау">тазалау</button></div>
         </div>
         <div class="gen-card">
-          <div class="gen-card-head"><span class="gen-kicker" id="gen-kicker">Жаңа есеп</span><span class="gen-tag">4-нұсқа · интерактив</span></div>
+          <div class="gen-card-head"><span class="gen-kicker" id="gen-kicker">Жаңа есеп</span><span class="gen-tag">6-нұсқа · интерактив</span></div>
           <div class="gen-stem" id="gen-stem"></div>
           <form class="gen-form" id="gen-form" novalidate autocomplete="off">
             <div class="gen-fields" id="gen-fields"></div>

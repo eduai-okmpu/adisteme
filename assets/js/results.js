@@ -276,7 +276,7 @@
     x.beginPath(); x.moveTo(112, 1560); x.lineTo(W - 112, 1560); x.stroke();
     drawBars(x, 112, 1584, 0.5);
     T(x, "Сандық есептеу әдістері", 152, 1610, { size: 19, weight: 700, family: SERIF, fill: COL.ink });
-    T(x, "Оқу құралы · 4-нұсқа · 2026", 152, 1634, { size: 14, fill: COL.muted });
+    T(x, "Оқу құралы · 6-нұсқа · 2026", 152, 1634, { size: 14, fill: COL.muted });
     T(x, "eduai-okmpu.github.io/adisteme", W - 112, 1610, { size: 16, weight: 700, fill: COL.goldD, align: "right" });
     T(x, "Толық интерактивті веб-нұсқа", W - 112, 1634, { size: 14, fill: COL.muted, align: "right" });
     return c;
@@ -368,7 +368,7 @@
     x.strokeStyle = COL.hair; x.lineWidth = 1.5;
     x.beginPath(); x.moveTo(112, 1600); x.lineTo(W - 112, 1600); x.stroke();
     drawBars(x, 112, 1622, 0.46);
-    T(x, "Сандық есептеу әдістері · 4-нұсқа", 148, 1648, { size: 17, weight: 700, family: SERIF, fill: COL.ink });
+    T(x, "Сандық есептеу әдістері · 6-нұсқа", 148, 1648, { size: 17, weight: 700, family: SERIF, fill: COL.ink });
     T(x, "eduai-okmpu.github.io/adisteme", W - 112, 1648, { size: 15, weight: 700, fill: COL.goldD, align: "right" });
     return c;
   };

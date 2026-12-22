@@ -183,25 +183,31 @@
   function runCombined(f, df, a0, b0, eps) {
     let a = Math.min(a0, b0), b = Math.max(a0, b0);
     if (safe(f, a) * safe(f, b) > 0) return null;
-    const fppSign = Expr.secondDerivative(f, (a + b) / 2) >= 0 ? 1 : -1;
+    // Жанама f·f″ > 0 болатын ұштан, хорда қарсы ұштан жүргізіледі (§ 15)
+    const fpp = Expr.secondDerivative(f, (a + b) / 2);
+    const tangB = safe(f, b) * fpp > 0;
+    const fppSign = fpp >= 0 ? 1 : -1;
     const rows = [];
     let n = 0;
     while (n < 60 && (b - a) > 2 * eps) {
-      const fa = safe(f, a), fb = safe(f, b), dxb = safe(df, b);
-      if (!isFinite(fa) || !isFinite(fb) || !isFinite(dxb) || Math.abs(dxb) < 1e-14) break;
+      const fa = safe(f, a), fb = safe(f, b);
+      const e = tangB ? b : a, fe = tangB ? fb : fa, de = safe(df, e);
+      if (!isFinite(fa) || !isFinite(fb) || fa === 0 || fb === 0) break;
       const chord = a - fa * (b - a) / (fb - fa);
-      const tang = b - fb / dxb;
-      let an, bn;
-      if (fppSign > 0) { an = chord; bn = tang; } else { an = tang; bn = chord; }
-      if (!isFinite(an) || !isFinite(bn) || !(a < an && an < bn && bn < b)) {
+      const tang = Math.abs(de) < 1e-14 ? NaN : e - fe / de;
+      let an = tangB ? chord : tang, bn = tangB ? tang : chord;
+      const inside = isFinite(an) && isFinite(bn) && a <= an && an <= bn && bn <= b
+        && safe(f, an) * fa >= 0 && safe(f, bn) * fb >= 0;
+      if (!inside) { // шарт бұзылса — кесінді қақ бөлінеді, түбір жоғалмайды
         const mid = (a + b) / 2;
-        an = (a + mid) / 2; bn = (mid + b) / 2;
+        if (fa * safe(f, mid) < 0) { an = a; bn = mid; } else { an = mid; bn = b; }
       }
       n++;
       rows.push({ n, a, b, w: b - a, an, bn, wNew: bn - an });
       a = an; b = bn;
     }
-    return { id: "combined", rows, root: (a + b) / 2, iters: n, fppSign,
+    const root = safe(f, a) === 0 ? a : safe(f, b) === 0 ? b : (a + b) / 2;
+    return { id: "combined", rows, root, iters: n, fppSign,
       head: ["n", "aₙ", "bₙ", "bₙ − aₙ", "aₙ₊₁", "bₙ₊₁"] };
   }
 

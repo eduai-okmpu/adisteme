@@ -18,11 +18,11 @@
   function blockText(b) {
     switch (b.t) {
       case "h2": case "h3": case "p": case "p0": return b.text || "";
-      case "box": return [b.title].concat(b.paras || []).join(" \n ");
+      case "box": return [b.kind, b.title].concat(b.paras || (b.blocks || []).map(blockText)).join(" \n ");
       case "ul": case "ol": case "questions": case "exercises": case "answers": return (b.items || []).join(" \n ");
       case "alg": return [b.title].concat(b.items || []).join(" \n ");
       case "table": return (b.head || []).join(" ") + " " + (b.rows || []).map((r) => r.join(" ")).join(" ");
-      case "formula": return (b.num || "") + " " + (b.tex || "");
+      case "formula": return (b.num || "") + " " + U.texPlain(b.tex || "");
       case "fig": return b.cap || "";
       default: return "";
     }
@@ -44,7 +44,7 @@
         section: section || label,
         anchor,
         text: U.plain(text),
-        hay: norm(text),
+        hay: norm(U.plain(text)),
       });
     });
   }
@@ -57,7 +57,7 @@
     walk("/lit", "Әдебиеттер тізімі", BOOK.lit.blocks);
     if (window.QUIZ) {
       QUIZ.forEach((t) => t.questions.forEach((q) => {
-        const text = q.q + " " + q.options.join(" ");
+        const text = U.plain(q.q + " " + q.options.join(" "));
         entries.push({ route: "/quiz", label: "Тест", section: t.title, anchor: "", text, hay: norm(text) });
       }));
     }

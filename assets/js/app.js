@@ -15,6 +15,7 @@
     blocks.forEach((b) => {
       if (b.id) ID_PAGE[b.id] = route;
       if (b.anchor) ID_PAGE[b.anchor] = route;
+      if (b.blocks) mapPage(route, b.blocks);
     });
   }
   mapPage("/preface", BOOK.preface.blocks);
@@ -71,11 +72,11 @@
         "", `background:${ch.accent};color:#fff`);
     });
     html += link("#/appendix", "Қ", "num-app", "Қосымшалар", "сөздік · есептер · тесттер · формулалар");
-    html += link("#/lit", "Ә", "num-lit", "Әдебиеттер тізімі");
+    html += link("#/lit", "≡", "num-lit", "Әдебиеттер тізімі");
     html += `</div><div class="side-group"><div class="side-group-label">Құралдар</div>`;
     html += link("#/lab", "⚗", "", "Зертхана", "калькуляторлар мен графиктер", " tool");
-    html += link("#/quiz", "✓", "", "Тесттер", "24 сұрақ · автопроверка", " tool");
-    html += link("#/problems", "∑", "", "Есептер банкі", "22 қолданбалы есеп", " tool");
+    html += link("#/quiz", "✓", "", "Тесттер", "24 сұрақ · жауабы бірден тексеріледі", " tool");
+    html += link("#/problems", "∑", "", "Есептер банкі", `${BOOK.stats.problems} қолданбалы есеп`, " tool");
     html += link("#/glossary", "Aa", "", "Терминдер сөздігі", "қазақша · орысша · ағылшынша", " tool");
     html += link("#/formulas", "ƒ", "", "Формулалар парағы", "жиынтық анықтамалық", " tool");
     html += link("#/progress", "◔", "", "Оқу прогресі", "жеке күнделік", " tool");

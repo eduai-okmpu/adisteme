@@ -31,7 +31,7 @@
   }
   function probsDone() {
     const ids = Object.keys(data.probs || {});
-    return ids.filter((k) => data.probs[k]).length;
+    return ids.filter((k) => data.probs[k] && Number(k) <= TOTAL_PROB).length;
   }
   function parts() {
     const sec = sectionsRead();

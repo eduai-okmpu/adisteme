@@ -708,13 +708,15 @@
   function wInterval(ctx) {
     const p = ctx.plot({ x0: 0, x1: 10, y0: -1.15, y1: 1.45 }, { w: 720, h: 250, pad: { l: 36, r: 36, t: 26, b: 36 }, zoom: false });
     p.cfg({ noY: true, grid: false, xticks: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], xfmt: (t) => String(t) });
-    let a = 4.0, x = 5.6;
+    let a = 4.0, x = 5.2, L = 2.0; // L — шектік абсолюттік қателік Δₐ
     ctx.chipsDef([
       { k: "a", l: "жуық мән a" }, { k: "x", l: "нақты мән x", cls: "terra" },
-      { k: "d", l: "абсолюттік қателік Δ = |x − a|", cls: "gold" },
-      { k: "w", l: "аралық ені 2Δ" }, { k: "rel", l: "салыстырмалы δ = Δ / a", cls: "teal" }
+      { k: "d", l: "нақты қателік |x − a|", cls: "gold" },
+      { k: "w", l: "кесінді ені 2Δₐ" }, { k: "rel", l: "шектік δₐ = Δₐ / a", cls: "teal" },
+      { k: "v", l: "x = a ± Δₐ", cls: "teal" }
     ]);
-    ctx.note("Көк нүкте (жуық мән <b>a</b>) пен қызғылт нүктені (<b>нақты мән x</b>) ось бойымен сүйреңіз. Ауытқу Δ = |x − a| автоматты түрде есептеліп, <b>[a − Δ; a + Δ]</b> сенімділік аралығы мен оның ені <b>2Δ</b> көрсетіледі.");
+    ctx.note("Көк нүктені (жуық мән <b>a</b>) және қызғылт нүктені (нақты мән <b>x</b>) ось бойымен сүйреңіз, шектік қателік <b>Δₐ</b> мәнін жүргізгішпен өзгертіңіз. x = a ± Δₐ жазуы дұрыс болуы үшін нақты мән <b>[a − Δₐ; a + Δₐ]</b> кесіндісінде жатуы керек, яғни |x − a| ≤ Δₐ.");
+    ctx.slider({ label: "Δₐ", min: 0.2, max: 3, step: 0.1, value: L, fmt: (v) => num(v, 1), onInput: (v) => { L = v; draw(); } });
     function dim(x1, x2, y, color) {
       p.line(x1, y, x2, y, { stroke: color, w: 1.6 });
       const mid = (x1 + x2) / 2;
@@ -725,7 +727,7 @@
     }
     function draw() {
       p.clear();
-      const D = Math.abs(x - a), lo = a - D, hi = a + D;
+      const D = Math.abs(x - a), lo = a - L, hi = a + L, inside = D <= L + 1e-9;
       // сенімділік аралығы [a − Δ; a + Δ]
       p.band(lo, hi, { fill: "#DCE6EC", op: 0.85 });
       p.rect(lo, hi, -0.27, 0.27, { fill: "#C4D6E2", op: 0.95 });
@@ -736,11 +738,11 @@
       p.line(lo, 0.55, lo, yTop + 0.08, { stroke: C.slate, w: 1, dash: "3 3", op: 0.6 });
       p.line(hi, 0.55, hi, yTop + 0.08, { stroke: C.slate, w: 1, dash: "3 3", op: 0.6 });
       dim(lo, hi, yTop, C.slate);
-      p.label(hi, yTop, "2Δ = " + num(2 * D, 3), { anchor: "start", dx: 8, fill: C.ink, size: 12.5, weight: 700 });
+      p.label((lo + hi) / 2, yTop, "2Δₐ = " + num(2 * L, 1), { anchor: "middle", dy: -13, fill: C.ink, size: 12.5, weight: 700 });
       // Δ өлшемі
       const yBot = -0.86;
       dim(a, x, yBot, C.gold);
-      if (D > 0.05) p.label((a + x) / 2, yBot, "Δ = " + num(D, 3), { dy: 17, fill: C.goldD, size: 12.5, weight: 700 });
+      if (D > 0.05) p.label((a + x) / 2, yBot, "|x − a| = " + num(D, 2), { dy: 17, fill: C.goldD, size: 12.5, weight: 700 });
       // нүктелер
       p.dot(a, 0, { r: 8.5, fill: C.slate });
       p.dot(x, 0, { r: 8.5, fill: C.terra });
@@ -750,8 +752,9 @@
       const hx = p.handle(x, 0, { fill: C.terra, color: C.card, r: 8.5, ring: 17 });
       p.bindDrag(ha, { axis: "x", move: (v) => { a = clamp(v, 0.9, 9.1); draw(); } });
       p.bindDrag(hx, { axis: "x", move: (v) => { x = clamp(v, 0.4, 9.6); draw(); } });
-      ctx.set("a", num(a, 2)); ctx.set("x", num(x, 2)); ctx.set("d", num(D, 3));
-      ctx.set("w", num(2 * D, 3)); ctx.set("rel", D > 0 ? num(D / a * 100, 2) + " %" : "0 %");
+      ctx.set("a", num(a, 2)); ctx.set("x", num(x, 2)); ctx.set("d", num(D, 2));
+      ctx.set("w", num(2 * L, 1)); ctx.set("rel", num(L / a * 100, 1) + " %");
+      ctx.set("v", inside ? "орындалады: |x − a| ≤ Δₐ" : "орындалмайды: |x − a| > Δₐ", inside ? "teal" : "terra");
     }
     p.render = draw;
     p.refresh();
@@ -769,7 +772,7 @@
       { k: "D", l: "абсолюттік қателік Δ" }, { k: "a", l: "шаманың мәні a" },
       { k: "d", l: "салыстырмалы δ = Δ / a", cls: "teal" }, { k: "p", l: "δ, процент", cls: "terra" }
     ]);
-    ctx.note("Абсолюттік қателік <b>Δ</b> тұрақты болғанда шаманың мәні <b>a</b> кішірейген сайын салыстырмалы қателік δ = Δ / a күрт өседі. Нүктені сүйреңіз, грaфикті басыңыз немесе жүргізгіштерді қолданыңыз.");
+    ctx.note("Абсолюттік қателік <b>Δ</b> тұрақты болғанда шаманың мәні <b>a</b> кішірейген сайын салыстырмалы қателік δ = Δ / a күрт өседі. Нүктені сүйреңіз, графикті басыңыз немесе жүргізгіштерді қолданыңыз.");
     const slD = ctx.slider({ label: "Δ", min: 0.2, max: 5, step: 0.1, value: D, fmt: (v) => num(v, 1), onInput: (v) => { D = v; draw(); } });
     const slA = ctx.slider({ label: "a", min: 1, max: 40, step: 0.1, value: a, fmt: (v) => num(v, 1), onInput: (v) => { a = v; draw(); } });
     function draw() {
@@ -814,13 +817,14 @@
       yticks: [0, -1, -2, -3, -4, -5, -6, -7, -8], yfmt: (e) => pow10(e),
       xlabel: "Дұрыс маңызды цифрлар саны n", ylabel: "Салыстырмалы қателік δ"
     });
-    const bound = (n) => 0.69897 - n; // lg(0,5·10^(1−n))
+    const bound = (n) => -0.30103 - n; // lg(0,5·10⁻ⁿ) — жеткілікті шарт (3.2)
+    const upper = (n) => 0.69897 - n;  // lg(0,5·10¹⁻ⁿ) — қажетті шарт (3.3)
     ctx.chipsDef([
       { k: "d", l: "берілген қателік δ", cls: "gold" },
-      { k: "n", l: "дұрыс цифр саны n", cls: "teal" },
-      { k: "b", l: "шек δₙ = 0,5·10¹⁻ⁿ" }, { k: "bval", l: "шектің мәні" }
+      { k: "n", l: "кепілді дұрыс цифр", cls: "teal" },
+      { k: "b", l: "жеткілікті шек 0,5·10⁻ⁿ" }, { k: "bval", l: "ең көп дегенде" }
     ]);
-    ctx.note("Сары сызық — берілген салыстырмалы қателік <b>δ</b> деңгейі. Қисықтан (δ = 0,5·10¹⁻ⁿ) төмен жатқан аймақта <b>n</b> цифр дұрыс болады. Сызықты сүйреңіз немесе грaфикті басыңыз.");
+    ctx.note("Сары сызық — берілген салыстырмалы қателік <b>δ</b> деңгейі. Төменгі сызықтан (<b>δ = 0,5·10⁻ⁿ</b>) төмен аймақта кемінде <b>n</b> цифрдың дұрыстығына кепілдік бар. Жоғарғы сызықтан (<b>δ = 0,5·10¹⁻ⁿ</b>) жоғары аймақта n цифр дұрыс бола алмайды. Екеуінің арасында Δₐ-ны (3.1) шарты бойынша тексеру қажет: мысалы, a = 9,99, δ = 0,005 болғанда үш емес, екі цифр ғана дұрыс.");
     const sl = ctx.slider({ label: "δ", min: -8, max: -0.1, step: 0.01, value: ld, fmt: (v) => sci(Math.pow(10, v), 2), onInput: (v) => { ld = v; draw(); } });
     function draw() {
       p.clear();
@@ -836,23 +840,25 @@
       p.path(d, { fill: C.tealSoft, stroke: "none", op: 0.85 });
       // шектік қисық
       p.seg([[0.5, g(0.5)], [8.5, g(8.5)]], { stroke: C.slate, w: 3 });
+      p.seg([[0.5, upper(0.5)], [8.5, upper(8.5)]], { stroke: C.terra, w: 2.2, dash: "7 5" });
       for (let n = 1; n <= 8; n++) p.dot(n, g(n), { r: 4.8, fill: C.slate, stroke: C.card, w: 1.5 });
       // δ деңгейі
       p.hline(ld, { stroke: C.gold, w: 2, dash: "8 4" });
-      const nRaw = 0.69897 - ld;
-      const nOk = clamp(Math.floor(nRaw + 1e-9), 0, 8);
+      const nRaw = -0.30103 - ld;
+      const nOk = clamp(Math.floor(nRaw + 1e-5), 0, 8), nMax = Math.max(0, Math.floor(0.69897 - ld + 1e-5));
       const xn = clamp(nRaw, p.v.x0 + 0.05, p.v.x1 - 0.05);
       p.vline(xn, { stroke: C.teal, w: 1.4, dash: "4 4" });
       p.dot(xn, ld, { r: 5.5, fill: C.gold, stroke: C.card, w: 1.6 });
       if (nOk >= 1 && nOk <= 8) p.dot(nOk, g(nOk), { r: 9, fill: "none", stroke: C.teal, w: 2.6 });
       p.tag(p.v.x1, Math.min(ld, p.v.y1 - 0.35), "δ = " + sci(Math.pow(10, ld), 2), { dx: -8, dy: -16, anchor: "end", fill: C.goldD, stroke: "#E2D2AF" });
-      p.tag(2.45, g(2.45) + 0.35, "δ ≤ 0,5·10¹⁻ⁿ", { dx: 12, dy: -18, anchor: "start", fill: C.slate, stroke: "#C9D3DA", bg: "rgba(252,251,247,.9)" });
+      p.tag(2.1, g(2.1), "δ = 0,5·10⁻ⁿ", { dx: -10, dy: 26, anchor: "middle", fill: C.slate, stroke: "#C9D3DA", bg: "rgba(252,251,247,.9)" });
+      p.tag(2.6, upper(2.6), "δ = 0,5·10¹⁻ⁿ", { dx: 14, dy: -14, anchor: "start", fill: C.terraD, stroke: "#E4C9BC", bg: "rgba(252,251,247,.9)" });
       const h = p.handle(p.v.x1, ld, { axis: "y", color: C.gold, fill: C.card, r: 6, ring: 15 });
       p.bindDrag(h, { axis: "y", move: (x, y) => { ld = clamp(y, -8, -0.1); sl.set(ld); draw(); } });
       ctx.set("d", sci(Math.pow(10, ld), 2));
       ctx.set("n", nOk >= 1 ? String(nOk) + " цифр" : "0");
-      ctx.set("b", nOk >= 1 ? "0,5·10" + sup(1 - nOk) : "—");
-      ctx.set("bval", nOk >= 1 ? sci(0.5 * Math.pow(10, 1 - nOk), 2) : "—");
+      ctx.set("b", nOk >= 1 ? "0,5·10" + sup(-nOk) : "—");
+      ctx.set("bval", nMax + " цифр");
     }
     p.render = draw;
     p.refresh();
@@ -906,36 +912,42 @@
 
   /* 1.5-сурет — дөңгелектеу қателіктерінің жинақталуы (0,1-ді n рет қосу) */
   function wSum(ctx) {
-    const N = 60000, unit = 1e-9, acc = new Float64Array(N + 1);
-    let s = 0;
-    for (let i = 1; i <= N; i++) { s += 0.1; acc[i] = Math.abs(s - i * 0.1) / unit; }
+    const N = 60000, unit = 1e-9, acc = new Float64Array(N + 1), lim = new Float64Array(N + 1);
+    let s = 0, bs = 0;
+    for (let i = 1; i <= N; i++) {
+      s += 0.1; acc[i] = Math.abs(s - i / 10) / unit;
+      // кепілді шек: әр қосудың дөңгелектеу қателігі ulp(s)/2 + 0,1 санының өз қателігі
+      bs += Math.pow(2, Math.floor(Math.log2(s)) - 53) + 5.6e-18; lim[i] = bs / unit;
+    }
     let n = N;
-    const p = ctx.plot({ x0: 0, x1: 60000, y0: -0.22, y1: 5.0 }, {
+    const p = ctx.plot({ x0: 0, x1: 60000, y0: -0.6, y1: 16 }, {
       w: 720, h: 380, pad: { l: 64, r: 24, t: 28, b: 50 },
       onPick: (x) => { n = clamp(Math.round(x / 500) * 500, 0, N); sl.set(n); draw(); }
     });
     p.cfg({
       xticks: [0, 10000, 20000, 30000, 40000, 50000, 60000], xfmt: (t) => U.fmt(t, 0),
-      yticks: [0, 1, 2, 3, 4, 5], ylabel: "Жинақталған қателік ×10⁻⁹", xlabel: "Қосылғыштар саны n"
+      yticks: [0, 3, 6, 9, 12, 15], ylabel: "Жинақталған қателік ×10⁻⁹", xlabel: "Қосылғыштар саны n"
     });
     ctx.chipsDef([
       { k: "n", l: "қосылғыштар саны n" },
       { k: "e", l: "нақты жинақталған қателік", cls: "terra" },
-      { k: "b", l: "сызықтық баға ≈ 7·10⁻¹⁴·n", cls: "gold" },
-      { k: "r", l: "қателік / баға" }
+      { k: "b", l: "кепілді шек", cls: "gold" },
+      { k: "r", l: "қателік / шек" }
     ]);
-    ctx.note("0,1-ді <b>n</b> рет қосқандағы абсолюттік дөңгелектеу қателігі |sₙ − 0,1n| (қара қисық) шамамен <b>7·10⁻¹⁴·n</b> сызықтық заңдылықпен (сары штрих) өседі; қисықтың төмен қарай секірістері — қателік таңбасының ауысуы. Нүктені сүйреңіз, грaфикті басыңыз немесе Ойнатуды басыңыз.");
+    ctx.note("0,1 санын <b>n</b> рет қосқандағы нақты қателік |sₙ − 0,1n| (қара қисық) біркелкі өспейді: дөңгелектеулер бірін-бірі ішінара жояды, сондықтан қателік кейде кішірейеді де. Бірақ ол әр қосудың дөңгелектеу қателіктерінің қосындысынан — <b>кепілді шектен</b> (сары штрих) — ешқашан аспайды. Нүктені сүйреңіз, графикті басыңыз немесе «Ойнату» түймесін басыңыз.");
     const sl = ctx.slider({ label: "n", min: 0, max: N, step: 500, value: N, fmt: (v) => U.fmt(v, 0), onInput: (v) => { n = v; draw(); } });
     addPlay(ctx, () => {
       if (n >= N) return false;
       n = Math.min(N, n + 750); sl.set(n); draw();
       return n < N;
     }, { ms: 80, atEnd: () => n >= N, reset: () => { n = 0; sl.set(n); draw(); } });
-    const lin = (x) => 7e-5 * x; // 7·10⁻¹⁴·n / 10⁻⁹
+    const lin = (x) => lim[Math.round(x)];
     function draw() {
       p.clear();
-      // сызықтық баға
-      p.seg([[0, 0], [N, lin(N)]], { stroke: C.gold, w: 2.4, dash: "9 5" });
+      // кепілді шек
+      const lp = [];
+      for (let i = 0; i <= N; i += 500) lp.push([i, lim[i]]);
+      p.seg(lp, { stroke: C.gold, w: 2.4, dash: "9 5" });
       // нақты қисық
       if (n > 0) {
         const pts = [];
@@ -946,13 +958,13 @@
       p.vline(n, { stroke: C.muted, w: 1, dash: "3 4" });
       p.dot(n, lin(n), { r: 5.5, fill: C.gold, stroke: C.card, w: 1.6 });
       p.dot(n, acc[n], { r: 5.8, fill: C.terra });
-      p.tag(N, lin(N), "сызықтық баға ≈ 7·10⁻¹⁴·n", { dx: -6, dy: -18, anchor: "end", fill: C.goldD, stroke: "#E2D2AF" });
+      p.tag(42000, lin(42000), "кепілді шек", { dx: -12, dy: -18, anchor: "end", fill: C.goldD, stroke: "#E2D2AF" });
       const h = p.handle(n, acc[n], { color: C.terra, fill: C.card, r: 5.8, ring: 16 });
       p.bindDrag(h, { axis: "x", move: (v) => { n = clamp(Math.round(v / 50) * 50, 0, N); sl.set(n); draw(); } });
       ctx.set("n", U.fmt(n, 0));
       ctx.set("e", sci(acc[n] * unit, 2));
-      ctx.set("b", sci(7e-14 * n, 2));
-      ctx.set("r", n > 0 ? num(Math.abs(acc[n] * unit) / (7e-14 * n), 2) : "—");
+      ctx.set("b", sci(lim[n] * unit, 2));
+      ctx.set("r", n > 0 ? num(acc[n] / lim[n], 2) : "—");
     }
     p.render = draw;
     p.refresh();
@@ -1020,17 +1032,15 @@
     let k = maxK;
     const p = ctx.plot({ x0: 0.95, x1: 2.05, y0: -2.25, y1: 4.9 }, { w: 720, h: 400, pad: { l: 54, r: 24, t: 28, b: 48 } });
     p.cfg({ xticks: [1, 1.25, 1.5, 1.75, 2], yticks: [-2, -1, 0, 1, 2, 3, 4], xlabel: "x", ylabel: "f(x) = x³ − x − 2" });
-    const labels = opts.example
-      ? ["C₁", "C₂", "C₃", "C₄", "C₅", "C₆"]
-      : ["C₁", "C₂", "C₃", "C₄", "C₅", "C₆"];
+    const labels = ["x₀", "x₁", "x₂", "x₃", "x₄", "x₅"]; // xₙ — n рет қақ бөлгеннен кейінгі кесіндінің ортасы
     ctx.chipsDef([
       { k: "k", l: "қадам" }, { k: "a", l: "a" }, { k: "b", l: "b", cls: "teal" },
-      { k: "c", l: "орта c" , cls: "gold" }, { k: "fc", l: "f(c)" },
-      { k: "len", l: "кесінді ені b − a" }, { k: "err", l: "|c − ξ|", cls: "terra" }
+      { k: "c", l: "орта xₙ" , cls: "gold" }, { k: "fc", l: "f(xₙ)" },
+      { k: "len", l: "кесінді ені b − a" }, { k: "err", l: "|xₙ − ξ|", cls: "terra" }
     ]);
     ctx.note(opts.example
-      ? "<b>f(x) = x³ − x − 2</b>, бастапқы кесінді <b>[1; 2]</b>. Әр қадамда орта нүкте Cₖ табылып, f(Cₖ) таңбасына қарай жарты кесінді таңдалады. «Ойнату» немесе қадам жүргізгішін қолданыңыз."
-      : "Әр қадамда <b>[a; b]</b> кесіндісі қақ бөлінеді: Cₖ = (a + b)/2. f(a)·f(Cₖ) таңбасына қарай түбір жататын жартысы (жолақ) таңдалады, екінші жартысы лақтырылады. Нүктелерді грaфиктен бақылаңыз.");
+      ? "<b>f(x) = x³ − x − 2</b>, бастапқы кесінді <b>[1; 2]</b>. Әр қадамда орта нүкте xₙ табылып, f(xₙ) таңбасына қарай жарты кесінді таңдалады. «Ойнату» немесе қадам жүргізгішін қолданыңыз."
+      : "Әр қадамда <b>[a; b]</b> кесіндісі қақ бөлінеді: xₙ = (aₙ + bₙ)/2. f(aₙ)·f(xₙ) таңбасына қарай түбір жататын жартысы (жолақ) таңдалады, екінші жартысы лақтырылады. Нүктелерді графиктен бақылаңыз.");
     const sl = ctx.slider({ label: "қадам k", min: 0, max: maxK, step: 1, value: k, fmt: (v) => String(v), onInput: (v) => { k = Math.round(v); draw(); } });
     addPlay(ctx, () => {
       if (k >= maxK) return false;
@@ -1082,13 +1092,13 @@
   /* 2.3-сурет — қақ бөлудің жинақтылығы (логарифмдік масштаб) */
   function wBisectConv(ctx) {
     const N = 12;
-    const rows = bisSeq(fBis, 1, 2, N);
-    // n = 0 — бастапқы кесіндінің ортасы (c₀ = 1,5); n = 1..12 — cₙ = (a + b)/2
-    const cs = [1.5].concat(rows.map((r) => r.c));
+    const rows = bisSeq(fBis, 1, 2, N + 1);
+    // xₙ — n рет қақ бөлгеннен кейінгі кесіндінің ортасы (x₀ = 1,5)
+    const cs = rows.map((r) => r.c);
     const err = cs.map((c) => Math.abs(c - XI));
     const bnd = cs.map((_, i) => 0.5 / Math.pow(2, i));
     let k = N, showA = true, showB = true;
-    const p = ctx.plot({ x0: -0.55, x1: 12.6, y0: -4.15, y1: 0.12 }, {
+    const p = ctx.plot({ x0: -0.55, x1: 12.6, y0: -5.2, y1: 0.12 }, {
       w: 720, h: 390, pad: { l: 62, r: 24, t: 28, b: 50 },
       onPick: (x) => { k = clamp(Math.round(x), 0, N); sl.set(k); draw(); }
     });
@@ -1098,12 +1108,12 @@
       xlabel: "Итерация нөмірі n", ylabel: "Қателік (логарифмдік шкала)"
     });
     ctx.chipsDef([
-      { k: "k", l: "итерация n" }, { k: "c", l: "жуықтау cₙ" },
-      { k: "e", l: "|cₙ − ξ|", cls: "terra" }, { k: "b", l: "теориялық шек", cls: "gold" },
+      { k: "k", l: "итерация n" }, { k: "c", l: "жуықтау xₙ" },
+      { k: "e", l: "|xₙ − ξ|", cls: "terra" }, { k: "b", l: "теориялық шек", cls: "gold" },
       { k: "cmp", l: "шектен аспай ма?", cls: "teal" }
     ]);
-    ctx.note("Тәжірибелік қателік <b>|cₙ − ξ|</b> (қара) теориялық шектен <b>(b − a)/2ⁿ⁺¹</b> (қызғылт штрих) аспайды. Логарифмдік масштабта екеуі де түзуге жақын — қақ бөлу сызықтық жинақталады (әр қадамда ≈ 2 есе). Нүктені сүйреңіз немесе грaфикті басыңыз.");
-    const bA = ctx.btn("● Тәжірибелік |cₙ − ξ|", () => { showA = !showA; bA.classList.toggle("on", showA); draw(); }, "sm");
+    ctx.note("Нақты қателік <b>|xₙ − ξ|</b> (қара) секіріп отырады, кейде тіпті өседі, бірақ теориялық шектен <b>(b − a)/2ⁿ⁺¹</b> (қызғылт штрих) аспайды. Әр қадамда дәл екі есе кішірейетін — осы шек, сондықтан ол логарифмдік масштабта түзу. Нүктені сүйреңіз немесе графикті басыңыз.");
+    const bA = ctx.btn("● Нақты |xₙ − ξ|", () => { showA = !showA; bA.classList.toggle("on", showA); draw(); }, "sm");
     const bB = ctx.btn("● Теориялық шек (b − a)/2ⁿ⁺¹", () => { showB = !showB; bB.classList.toggle("on", showB); draw(); }, "sm");
     bA.classList.add("on"); bB.classList.add("on");
     const sl = ctx.slider({ label: "n", min: 0, max: N, step: 1, value: N, fmt: (v) => String(v), onInput: (v) => { k = Math.round(v); draw(); } });
@@ -1122,8 +1132,8 @@
       }
       p.vline(k, { stroke: C.gold, w: 1.3, dash: "4 4" });
       const left = k > 7;
-      if (showA) p.tag(k, lg(err[k]), "|cₙ − ξ| = " + sci(err[k], 2), { dx: left ? -8 : 10, dy: -22, anchor: left ? "end" : "start", fill: C.ink, stroke: C.hair, bg: "rgba(252,251,247,.94)" });
-      if (showB) p.tag(k, lg(bnd[k]), "шек = " + sci(bnd[k], 2), { dx: left ? -8 : 10, dy: 24, anchor: left ? "end" : "start", fill: C.terraD, stroke: "#E4C9BC", bg: "rgba(252,251,247,.94)" });
+      if (showA) p.tag(k, lg(err[k]), "|xₙ − ξ| = " + sci(err[k], 2), { dx: left ? -10 : 10, dy: 20, anchor: left ? "end" : "start", fill: C.ink, stroke: C.hair, bg: "rgba(252,251,247,.94)" });
+      if (showB) p.tag(k, lg(bnd[k]), "шек = " + sci(bnd[k], 2), { dx: left ? -8 : 10, dy: -24, anchor: left ? "end" : "start", fill: C.terraD, stroke: "#E4C9BC", bg: "rgba(252,251,247,.94)" });
       ctx.set("k", String(k)); ctx.set("c", num(cs[k], 7));
       ctx.set("e", sci(err[k], 3)); ctx.set("b", sci(bnd[k], 3));
       ctx.set("cmp", err[k] <= bnd[k] + 1e-15 ? "иә (≤)" : "жоқ", err[k] <= bnd[k] + 1e-15 ? "teal" : "terra");
@@ -1163,7 +1173,7 @@
     const nodes = [
       { id: "n0", x: 170, y: 14, w: 360, h: 46, type: "dark", lines: [{ t: "Басы: a, b, ε енгізу" }] },
       { id: "n1", x: 170, y: 88, w: 340, h: 46, type: "dec", lines: [{ t: "f(a) · f(b) < 0 ?" }] },
-      { id: "nErr", x: 522, y: 85, w: 166, h: 52, type: "warn", lines: [{ t: "Түбір жоқ", size: 13.5 }, { t: "Немесе жалғыз емес", size: 12.5 }] },
+      { id: "nErr", x: 522, y: 85, w: 166, h: 52, type: "warn", lines: [{ t: "Түбір жоқ", size: 13.5 }, { t: "немесе жалғыз емес", size: 12.5 }] },
       { id: "n2", x: 180, y: 174, w: 320, h: 44, type: "gold", lines: [{ t: "c := (a + b) / 2" }] },
       { id: "n3", x: 170, y: 252, w: 340, h: 46, type: "dec", lines: [{ t: "|b − a| < 2ε ?" }] },
       { id: "n4", x: 170, y: 334, w: 340, h: 46, type: "dec", lines: [{ t: "f(a) · f(c) < 0 ?" }] },
@@ -1238,7 +1248,7 @@
       { k: "err", l: "|x₁ − ξ|", cls: "terra" }, { k: "fa", l: "f(a)" }, { k: "fb", l: "f(b)" },
       { k: "v", l: "шарт", cls: "teal" }
     ]);
-    ctx.note("A және B нүктелерін қисық бойымен сүйреңіз: <b>AB</b> хордасы Ox осін <b>x₁</b> нүктесінде қияды. f(a)·f(b) &lt; 0 болғанда x₁ түбірге ξ-ден гөрі дәлірек жуықтайды, өйткені қисық өзінің хордасынан «иіліп» өтеді.");
+    ctx.note("A және B нүктелерін қисық бойымен сүйреңіз: <b>AB</b> хордасы Ox осін <b>x₁</b> нүктесінде қияды. f(a)·f(b) &lt; 0 болса, x₁ нүктесі [a; b] кесіндісінің ішінде жатады. Қисықтың өзі осьті <b>ξ</b> нүктесінде қияды; кесінді қысқарған сайын хорда қисыққа жақындап, x₁ мен ξ арасы азаяды.");
     function draw() {
       p.clear();
       const fa = fBis(a), fb = fBis(b), ok = fa * fb < 0;
@@ -1429,55 +1439,62 @@
     p.refresh();
   }
 
-  /* 3.4-сурет — қақ бөлу мен хордалар әдістерін салыстыру */
+  /* 3.4-сурет — қақ бөлу, хордалар және қозғалмалы хорда әдістерін салыстыру */
   function wChordConv(ctx) {
-    const N = 10;
-    const bis = bisSeq(fBis, 1, 2, 24).map((r) => Math.abs(r.c - XI));
-    const ch = chordSeq(fBis, 1, 2, 24).map((r) => Math.abs(r.c - XI));
-    let k = N, showC = true, showB = true;
-    const p = ctx.plot({ x0: 0.4, x1: 10.6, y0: -6.3, y1: 0.2 }, {
+    const N = 12;
+    const bis = Array.from({ length: N + 13 }, (_, i) => Math.pow(2, -(i + 1))); // кепілді шек (b − a)/2ⁿ⁺¹
+    const ch = [Math.abs(1 - XI)].concat(chordSeq(fBis, 1, 2, 24).map((r) => Math.abs(r.c - XI)));
+    const sx = [2, 1.5];
+    for (let i = 1; i < 5; i++) {
+      const u = sx[i - 1], v = sx[i], fu = fBis(u), fv = fBis(v);
+      sx.push(v - fv * (v - u) / (fv - fu));
+    }
+    const se = sx.map((x) => Math.abs(x - XI));
+    const M = [
+      { id: "b", l: "қақ бөлу (шек)", e: bis, col: C.teal, dk: C.tealD, on: true },
+      { id: "c", l: "хордалар", e: ch, col: C.gold, dk: C.goldD, on: true },
+      { id: "s", l: "қозғалмалы хорда", e: se, col: C.terra, dk: C.terraD, on: true }
+    ];
+    let k = N;
+    const p = ctx.plot({ x0: -0.4, x1: 12.5, y0: -9.4, y1: 0.4 }, {
       w: 720, h: 390, pad: { l: 62, r: 26, t: 28, b: 50 },
-      onPick: (x) => { k = clamp(Math.round(x), 1, N); sl.set(k); draw(); }
+      onPick: (x) => { k = clamp(Math.round(x), 0, N); sl.set(k); draw(); }
     });
     p.cfg({
-      xticks: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], xd: 0,
-      yticks: [0, -1, -2, -3, -4, -5, -6], yfmt: (e) => pow10(e),
+      xticks: [0, 2, 4, 6, 8, 10, 12], xd: 0,
+      yticks: [0, -2, -4, -6, -8], yfmt: (e) => pow10(e),
       xlabel: "Итерация нөмірі n", ylabel: "Қателік (логарифмдік шкала)"
     });
     ctx.chipsDef([
-      { k: "k", l: "итерация n" }, { k: "c", l: "хордалар |xₙ − ξ|", cls: "gold" },
-      { k: "b", l: "қақ бөлу |cₙ − ξ|", cls: "teal" },
-      { k: "need", l: "ε = 10⁻⁴ жету үшін қадам" }
+      { k: "k", l: "n" }, { k: "b", l: "қақ бөлу шегі", cls: "teal" },
+      { k: "c", l: "хордалар |xₙ − ξ|", cls: "gold" }, { k: "s", l: "қозғалмалы хорда |xₙ − ξ|", cls: "terra" },
+      { k: "need", l: "ε = 10⁻⁴ үшін қадам саны" }
     ]);
-    ctx.note("Хордалар әдісі (алтын) әр қадамда қателікті ≈ 3,5 есе кішіретеді (жинақтылық реті ≈ 1,618), ал қақ бөлу (көк) тек ≈ 2 есе — сондықтан логарифмдік масштабта хорда қисығы тіктеу түседі. Нүктені сүйреңіз немесе грaфикті басыңыз.");
-    const bC = ctx.btn("● Хордалар әдісі", () => { showC = !showC; bC.classList.toggle("on", showC); draw(); }, "sm");
-    const bB = ctx.btn("● Қақ бөлу әдісі", () => { showB = !showB; bB.classList.toggle("on", showB); draw(); }, "sm");
-    bC.classList.add("on"); bB.classList.add("on");
-    const sl = ctx.slider({ label: "n", min: 1, max: N, step: 1, value: N, fmt: (v) => String(v), onInput: (v) => { k = Math.round(v); draw(); } });
+    ctx.note("Бекітілген ұшты хордалар әдісі (алтын) сызықтық жинақталады: әр қадамда қателік шамамен 3,5 есе кішірейеді (қатынасы ≈ 0,29). Қақ бөлудің кепілді шегі (көк) әр қадамда 2 есе азаяды. Екі ұшы да жаңаратын қозғалмалы хорда әдісінің (қызғылт, x₀ = 2, x₁ = 1,5) реті ≈ 1,618, сондықтан ол ең жылдам. Нүктені сүйреңіз немесе графикті басыңыз.");
+    M.forEach((m) => {
+      const b = ctx.btn("● " + m.l, () => { m.on = !m.on; b.classList.toggle("on", m.on); draw(); }, "sm");
+      b.classList.add("on");
+    });
+    const sl = ctx.slider({ label: "n", min: 0, max: N, step: 1, value: N, fmt: (v) => String(v), onInput: (v) => { k = Math.round(v); draw(); } });
     addPlay(ctx, () => {
       if (k >= N) return false;
       k++; sl.set(k); draw();
       return k < N;
-    }, { ms: 600, atEnd: () => k >= N, reset: () => { k = 1; sl.set(1); draw(); } });
+    }, { ms: 600, atEnd: () => k >= N, reset: () => { k = 0; sl.set(0); draw(); } });
     const lg = (v) => Math.log(Math.max(v, 1e-15)) / Math.LN10;
-    const steps = (arr) => { for (let i = 0; i < arr.length; i++) if (arr[i] < 1e-4) return i + 1; return ">24"; };
+    const steps = (arr) => arr.findIndex((v) => v <= 1e-4);
     function draw() {
       p.clear();
-      if (showC) {
-        p.seg(ch.slice(0, k).map((v, i) => [i + 1, lg(v)]), { stroke: C.gold, w: 2.5 });
-        for (let i = 0; i < k; i++) p.dot(i + 1, lg(ch[i]), { r: i === k - 1 ? 6 : 4.4, fill: C.gold, stroke: C.card, w: 1.5 });
-      }
-      if (showB) {
-        p.seg(bis.slice(0, k).map((v, i) => [i + 1, lg(v)]), { stroke: C.teal, w: 2.5 });
-        for (let i = 0; i < k; i++) p.dot(i + 1, lg(bis[i]), { r: i === k - 1 ? 6 : 4.4, fill: C.teal, stroke: C.card, w: 1.5 });
-      }
+      M.forEach((m) => {
+        if (!m.on) return;
+        const n = Math.min(k, m.e.length - 1), last = m.id !== "s" || k <= n;
+        p.seg(m.e.slice(0, n + 1).map((v, i) => [i, lg(v)]), { stroke: m.col, w: 2.5 });
+        for (let i = 0; i <= n; i++) p.dot(i, lg(m.e[i]), { r: i === n && last ? 6 : 4.2, fill: m.col, stroke: C.card, w: 1.5 });
+      });
       p.vline(k, { stroke: C.muted, w: 1.2, dash: "4 4" });
-      const right = k > 6;
-      if (showC) p.tag(k, lg(ch[k - 1]), "хорда: " + sci(ch[k - 1], 2), { dx: right ? -14 : 12, dy: 22, anchor: right ? "end" : "start", fill: C.goldD, stroke: "#E2D2AF", bg: "rgba(252,251,247,.94)" });
-      if (showB) p.tag(k, lg(bis[k - 1]), "қақ бөлу: " + sci(bis[k - 1], 2), { dx: right ? -12 : 12, dy: right ? 46 : -22, anchor: right ? "end" : "start", fill: C.tealD, stroke: "#BFD8D3", bg: "rgba(252,251,247,.94)" });
-      ctx.set("k", String(k));
-      ctx.set("c", sci(ch[k - 1], 3)); ctx.set("b", sci(bis[k - 1], 3));
-      ctx.set("need", "хорда: " + steps(ch) + " · қақ бөлу: " + steps(bis));
+      const at = (e) => (k < e.length ? sci(e[k], 2) : "< 10⁻⁹");
+      ctx.set("k", String(k)); ctx.set("b", at(bis)); ctx.set("c", at(ch)); ctx.set("s", at(se));
+      ctx.set("need", "қақ бөлу " + steps(bis) + " · хорда " + steps(ch) + " · қозғалмалы хорда " + (steps(se) - 1));
     }
     p.render = draw;
     p.refresh();
@@ -1497,7 +1514,7 @@
       { k: "x1", l: "келесі жуықтау x₁", cls: "terra" }, { k: "err", l: "|x₁ − ξ|", cls: "gold" },
       { k: "step", l: "|x₁ − x₀|" }
     ]);
-    ctx.note("Қисықтағы <b>x₀</b> нүктесін сүйреңіз: ол нүктедегі <b>жанама</b> Ox осін <b>x₁ = x₀ − f(x₀) / f′(x₀)</b> нүктесінде қияды. «x₀ ← x₁» батырмасы Ньютон итерациясын қайталайды — x₁ түбірге ξ-ге қарай тез жақындайды.");
+    ctx.note("Қисықтағы <b>x₀</b> нүктесін сүйреңіз: ол нүктедегі <b>жанама</b> Ox осін <b>x₁ = x₀ − f(x₀) / f′(x₀)</b> нүктесінде қияды. «x₀ ← x₁» батырмасы Ньютон итерациясын қайталайды — жуықтаулар ξ түбіріне тез жақындайды.");
     const sl = ctx.slider({ label: "x₀", min: 1.0, max: 2.2, step: 0.01, value: x0, fmt: (v) => num(v, 3), onInput: (v) => { x0 = v; draw(); } });
     const bStep = ctx.btn("x₀ ← x₁ (келесі қадам)", () => {
       const n1 = step(x0);
@@ -1541,8 +1558,7 @@
     const N = 6;
     const xs = newtSeq(fBis, fpBis, 2.0, N).slice(0, N + 1);
     const eN = xs.map((x) => Math.max(Math.abs(x - XI), 1e-16));
-    const bis = bisSeq(fBis, 1, 2, N + 1);
-    const eB = bis.map((r) => Math.abs(r.c - XI)); // c₀ = 1,5, c₁ = 1,75, …
+    const eB = Array.from({ length: N + 1 }, (_, i) => Math.pow(2, -(i + 1))); // кепілді шек (b − a)/2ⁿ⁺¹
     let k = N, showN = true, showB = true;
     const p = ctx.plot({ x0: -0.4, x1: 6.4, y0: -17.2, y1: 0.8 }, {
       w: 720, h: 400, pad: { l: 64, r: 26, t: 28, b: 50 },
@@ -1555,12 +1571,12 @@
     });
     ctx.chipsDef([
       { k: "k", l: "итерация n" }, { k: "x", l: "Ньютон xₙ" },
-      { k: "en", l: "Ньютон |xₙ − ξ|", cls: "gold" }, { k: "eb", l: "қақ бөлу |cₙ − ξ|", cls: "teal" },
+      { k: "en", l: "Ньютон |xₙ − ξ|", cls: "gold" }, { k: "eb", l: "қақ бөлу шегі", cls: "teal" },
       { k: "note", l: "бақылау" }
     ]);
-    ctx.note("Ньютон әдісі (x₀ = 2, алтын) квадраттық жинақталады: әр қадамда қателік саны шамамен екі еселенеді — 4-қадамда ≈ 3·10⁻⁹, 5-қадамда машина дәлдігіне жетеді. Қақ бөлу (x₀ = 1,5 бастап, көк) логарифмдік масштабта түзу бойымен баяу түседі. Нүктені сүйреңіз немесе грaфикті басыңыз.");
+    ctx.note("Ньютон әдісі (x₀ = 2, алтын) квадраттық жинақталады: дұрыс цифрлар саны әр қадамда шамамен екі еселенеді — 4-қадамда қателік ≈ 3·10⁻⁹, 5-қадамда машиналық дәлдікке жетеді. Қақ бөлудің кепілді шегі (көк) әр қадамда екі есе ғана азаяды. Нүктені сүйреңіз немесе графикті басыңыз.");
     const bN = ctx.btn("● Ньютон әдісі", () => { showN = !showN; bN.classList.toggle("on", showN); draw(); }, "sm");
-    const bB = ctx.btn("● Қақ бөлу әдісі", () => { showB = !showB; bB.classList.toggle("on", showB); draw(); }, "sm");
+    const bB = ctx.btn("● Қақ бөлу (шек)", () => { showB = !showB; bB.classList.toggle("on", showB); draw(); }, "sm");
     bN.classList.add("on"); bB.classList.add("on");
     const sl = ctx.slider({ label: "n", min: 0, max: N, step: 1, value: N, fmt: (v) => String(v), onInput: (v) => { k = Math.round(v); draw(); } });
     addPlay(ctx, () => {
@@ -1583,10 +1599,10 @@
       p.vline(k, { stroke: C.muted, w: 1.2, dash: "4 4" });
       const left = k > 3;
       if (showN) p.tag(k, lg(eN[k]), "Ньютон: " + fmtE(eN[k]), { dx: left ? -10 : 12, dy: -22, anchor: left ? "end" : "start", fill: C.goldD, stroke: "#E2D2AF", bg: "rgba(252,251,247,.94)" });
-      if (showB) p.tag(k, lg(eB[k]), "қақ бөлу: " + sci(eB[k], 2), { dx: left ? -10 : 12, dy: 22, anchor: left ? "end" : "start", fill: C.tealD, stroke: "#BFD8D3", bg: "rgba(252,251,247,.94)" });
+      if (showB) p.tag(k, lg(eB[k]), "қақ бөлу шегі: " + sci(eB[k], 2), { dx: left ? -10 : 12, dy: 22, anchor: left ? "end" : "start", fill: C.tealD, stroke: "#BFD8D3", bg: "rgba(252,251,247,.94)" });
       ctx.set("k", String(k)); ctx.set("x", num(xs[k], 8));
       ctx.set("en", fmtE(eN[k])); ctx.set("eb", sci(eB[k], 2));
-      ctx.set("note", k <= 1 ? "қателік 0,5 → 0,1" : k <= 2 ? "0,009" : k <= 3 ? "6·10⁻⁵" : k === 4 ? "3·10⁻⁹ — 7 цифр" : k === 5 ? "машина дәлдігі" : "ξ дәл табылды");
+      ctx.set("note", k <= 1 ? "қателік 0,48 → 0,11" : k <= 2 ? "0,009" : k <= 3 ? "6·10⁻⁵" : k === 4 ? "3·10⁻⁹ — 9 цифр" : k === 5 ? "машиналық дәлдік" : "машиналық дәлдік");
     }
     p.render = draw;
     p.refresh();
@@ -1608,7 +1624,7 @@
     const sl = ctx.slider({ label: "x₀", min: -1.5, max: 1.25, step: 0.005, value: x0, fmt: (v) => num(v, 3), onInput: (v) => { x0 = v; draw(); } });
     ctx.btn("x₀ = 0 (цикл)", () => { x0 = 0; sl.set(0); draw(); }, "sm");
     ctx.btn("x₀ = −1,5 (жинақталады)", () => { x0 = -1.5; sl.set(-1.5); draw(); }, "sm");
-    ctx.btn("x₀ = 0,8 (аластайды)", () => { x0 = 0.8; sl.set(0.8); draw(); }, "sm");
+    ctx.btn("x₀ = 0,8 (алысқа секіреді)", () => { x0 = 0.8; sl.set(0.8); draw(); }, "sm");
     const F = (v) => isFinite(v) ? num(v, 5) : "∞";
     function draw() {
       p.clear();
@@ -1650,11 +1666,11 @@
       // тәртіпті анықтау
       let verdict, cls = "terra";
       const last = xs[xs.length - 1];
-      if (!isFinite(last) || Math.abs(last) > 1e6) verdict = "аластайды (∞)";
+      if (!isFinite(last) || Math.abs(last) > 1e6) verdict = "алшақтайды";
       else if (xs.length > 2 && Math.abs(xs[2] - xs[0]) < 1e-6) verdict = "2-цикл: x₀ → x₁ → x₀";
       else if (xs.length > 1 && Math.abs(xs[1] - xs[0]) < 1e-9) verdict = "қозғалмайтын нүкте";
       else if (Math.abs(fBad(xs[xs.length - 1])) < 1e-6) { verdict = "жинақталады: ξ ≈ " + num(xs[xs.length - 1], 5); cls = "teal"; }
-      else verdict = "баяу жинақталады / цикл";
+      else verdict = "4 қадамда жинақталмады";
       ctx.set("x0", F(xs[0])); ctx.set("x1", F(xs[1])); ctx.set("x2", F(xs[2]));
       ctx.set("x3", F(xs[3])); ctx.set("x4", F(xs[4]));
       ctx.set("v", verdict, cls);
@@ -1675,7 +1691,7 @@
     ctx.chipsDef([
       { k: "a", l: "сол ұш a" }, { k: "b", l: "оң ұш b", cls: "teal" },
       { k: "a1", l: "хорда нүктесі a₁", cls: "gold" }, { k: "b1", l: "жанама нүктесі b₁", cls: "teal" },
-      { k: "w", l: "кесінді ені [a₁; b₁]", cls: "gold" }, { k: "v", l: "инварианттылық", cls: "teal" }
+      { k: "w", l: "кесінді ені [a₁; b₁]", cls: "gold" }, { k: "v", l: "жаңа кесінді", cls: "teal" }
     ]);
     ctx.note("A нүктесінен <b>хорда</b> (алтын) жүргізіледі — ол Ox осін <b>a₁</b> нүктесінде қияды. B нүктесінен <b>жанама</b> (көк) жүргізіледі — ол Ox осін <b>b₁</b> нүктесінде қияды. Жаңа кесінді <b>[a₁; b₁]</b> ескі [a; b] кесіндісінің ішінде жатыр және екі жақтан да қысқарған. A және B нүктелерін сүйреп көріңіз.");
     function draw() {
@@ -1746,7 +1762,7 @@
       { k: "w", l: "кесінді ені bₖ − aₖ" }, { k: "m", l: "орта xₖ = (aₖ + bₖ)/2", cls: "gold" },
       { k: "e", l: "|xₖ − ξ|", cls: "terra" }
     ]);
-    ctx.note("Әр қадамда <b>[aₖ; bₖ]</b> кесіндісінің сол ұшы хордамен (алтын), оң ұшы жанамамен (көк) жаңарады. Ені тез кішіреп, тізбек түбірге квадраттық жылдамдықпен жақындайды. Қадам жүргізгішін, «Ойнатуды» пайдаланыңыз немесе грaфикті басыңыз.");
+    ctx.note("Әр қадамда <b>[aₖ; bₖ]</b> кесіндісінің сол ұшы хордамен (алтын), оң ұшы жанамамен (көк) жаңарады. Ені тез кішіреп, тізбек түбірге квадраттық жылдамдықпен жақындайды. Қадам жүргізгішін, «Ойнатуды» пайдаланыңыз немесе графикті басыңыз.");
     const sl = ctx.slider({ label: "қадам k", min: 0, max: maxK, step: 1, value: k, fmt: (v) => String(v), onInput: (v) => { k = Math.round(v); draw(); } });
     addPlay(ctx, () => {
       if (k >= maxK) return false;
@@ -1812,18 +1828,18 @@
     const N = 12;
     const seqs = {};
     // әр әдістің k = 0..N нүктелеріндегі қателіктері
-    const eBis = [Math.abs(1.5 - XI)].concat(bisSeq(fBis, 1, 2, N).map((r) => Math.abs(r.c - XI)));
+    const eBis = Array.from({ length: N + 1 }, (_, i) => Math.pow(2, -(i + 1))); // кепілді шек (b − a)/2ⁿ⁺¹
     const eCh = [Math.abs(1.0 - XI)].concat(chordSeq(fBis, 1, 2, N).map((r) => Math.abs(r.c - XI)));
     const newt = newtSeq(fBis, fpBis, 2.0, N);
     const eNw = newt.slice(0, N + 1).map((x) => Math.abs(x - XI));
     // жеткілікті дәлдікке жеткенде (fa = fb = 0) формула 0/0 береді — қателікті 0 деп аламыз
     const fin = (v) => (isFinite(v) ? Math.abs(v) : 0);
-    const eCm = [Math.abs(1.5 - XI)].concat(combSeq(fBis, fpBis, 1, 2, N).map((r) => fin(r.mid - XI)));
+    const eCm = [0.5].concat(combSeq(fBis, fpBis, 1, 2, N).map((r) => fin((r.bn - r.an) / 2))); // кепілді шек (bₙ − aₙ)/2
     const M = [
-      { id: "bis", l: "Қақ бөлу", col: C.teal, e: eBis, dash: null, need: null },
+      { id: "bis", l: "Қақ бөлу (шек)", col: C.teal, e: eBis, dash: null, need: null },
       { id: "ch", l: "Хордалар", col: C.gold, e: eCh, dash: "7 4", need: null },
       { id: "nw", l: "Ньютон", col: C.terra, e: eNw, dash: null, need: null },
-      { id: "cm", l: "Комбинациялық", col: C.navy, e: eCm, dash: "3 3", need: null }
+      { id: "cm", l: "Комбинациялық (шек)", col: C.navy, e: eCm, dash: "3 3", need: null }
     ];
     const show = { bis: true, ch: true, nw: true, cm: true };
     let k = N, le = -6;
@@ -1841,21 +1857,17 @@
       { k: "need", l: "ε жету үшін қажет қадам", cls: "gold" },
       { k: "eps", l: "берілген дәлдік ε", cls: "teal" }
     ]);
-    ctx.note("Төрт әдістің қателік қисықтары (логарифмдік масштаб): <b>қақ бөлу</b> (көк, тұтас) — ең баяу; <b>хордалар</b> (алтын, штрих) — орташа; <b>Ньютон</b> (қызғылт) және <b>комбинациялық</b> (көкшіл, нүктелі) — ең жылдам. Сары көлденең сызық — ε дәлдік деңгейі. Қисықтарды қосып/өшіріп, ε мен n-ді өзгертіңіз.");
-    // қажетті қадамдар саны (examples.py ch5_tables алгоритмімен бірдей)
+    ctx.note("Төрт әдістің қателік қисықтары (логарифмдік масштаб): <b>қақ бөлу</b> (көк, тұтас) — ең баяу; <b>хордалар</b> (алтын, штрих) — орташа; <b>Ньютон</b> (қызғылт) және <b>комбинациялық</b> (көкшіл, нүктелі) — ең жылдам. Қақ бөлу мен комбинациялық әдіс үшін кепілді шек, қалғандары үшін нақты қателік салынған. Сары көлденең сызық — ε дәлдік деңгейі. Қисықтарды қосып/өшіріп, ε мен n-ді өзгертіңіз.");
+    // қажетті қадамдар саны (5.2-кестемен бірдей: қақ бөлу мен комбинациялық — кепілді шек, қалғандары — нақты қателік)
     function counts(eps) {
       const nBis = Math.ceil(Math.log2(1 / (2 * eps)));
-      let a = 1, b = 2, fb = fBis(b), nCh = 0, prev = a;
-      while (nCh < 500) {
-        const cur = prev - fBis(prev) * (b - prev) / (fb - fBis(prev));
-        nCh++;
-        if (Math.abs(cur - prev) < eps) break;
-        prev = cur;
-      }
+      const b = 2, fb = fBis(b);
+      let c = 1, nCh = 0;
+      while (Math.abs(c - XI) > eps && nCh < 500) { c = c - fBis(c) * (b - c) / (fb - fBis(c)); nCh++; }
       let x = 2, nNw = 0;
-      while (Math.abs(fBis(x)) > eps && nNw < 100) { x = x - fBis(x) / fpBis(x); nNw++; }
+      while (Math.abs(x - XI) > eps && nNw < 100) { x = x - fBis(x) / fpBis(x); nNw++; }
       let ca = 1, cb = 2, nCm = 0;
-      while (Math.abs(cb - ca) > eps && nCm < 100) {
+      while (Math.abs(cb - ca) > 2 * eps && nCm < 100) {
         const fa = fBis(ca), fbv = fBis(cb);
         const an = ca - fa * (cb - ca) / (fbv - fa), bn = cb - fbv / fpBis(cb);
         ca = an; cb = bn; nCm++;
@@ -1933,7 +1945,7 @@
       { k: "j", l: "Якоби x⁽ᵏ⁾", cls: "teal" }, { k: "s", l: "Зейдель x⁽ᵏ⁾", cls: "terra" },
       { k: "ej", l: "‖x⁽ᵏ⁾ − x*‖∞ (Якоби)" }, { k: "es", l: "‖x⁽ᵏ⁾ − x*‖∞ (Зейдель)" }
     ]);
-    ctx.note("Көк түзу — <b>4x₁ + x₂ = 9</b>, алтын түзу — <b>x₁ + 3x₂ = 8</b>; олардың қиылысуы <b>x* = (1,7273; 2,0909)</b> — жүйенің дәл шешімі. Бастапқы <b>x⁽⁰⁾</b> нүктесін сүйреңіз немесе грaфикті басыңыз: Якоби (көк) және Зейдель (қызғылт) траекториялары «баспалдақ» түрінде x*-ға жақындайды. Зейдель әр қадамда жаңа x₁ мәнін бірден қолданады, сондықтан тезірек жинақталады.");
+    ctx.note("Көк түзу — <b>4x₁ + x₂ = 9</b>, алтын түзу — <b>x₁ + 3x₂ = 8</b>; олардың қиылысуы <b>x* = (1,7273; 2,0909)</b> — жүйенің дәл шешімі. Бастапқы <b>x⁽⁰⁾</b> нүктесін сүйреңіз немесе графикті басыңыз: Якоби (көк) және Зейдель (қызғылт) траекториялары «баспалдақ» түрінде x*-ға жақындайды. Зейдель жаңа x₁ мәнін бірден қолданады; бұл жүйеде ол тезірек жинақталады, бірақ жеке итерацияда әрқашан дәлірек болуы міндетті емес.");
     const sl = ctx.slider({ label: "қадам k", min: 0, max: 8, step: 1, value: k, fmt: (v) => String(v), onInput: (v) => { k = Math.round(v); draw(); } });
     addPlay(ctx, () => {
       if (k >= 8) return false;
@@ -2027,7 +2039,7 @@
       { k: "need", l: "ε-ға жету үшін қажет k", cls: "gold" },
       { k: "v", l: "k қадамындағы жағдай", cls: "teal" }
     ]);
-    ctx.note("Қателік еₖ ≤ e₀·qᵏ заңымен кішірейеді. <b>q неғұрлым кіші болса</b>, соғұрлым тез жинақталады: q = 0,1 үшін 4 қадам жеткілікті, ал q = 0,9 үшін 88 қадам қажет (ε = 10⁻⁴). Қисықты немесе жүргізгішті сүйреңіз, q пресеттерін басыңыз, грaфикті басыңыз.")
+    ctx.note("Қателік еₖ ≤ e₀·qᵏ заңымен кішірейеді. <b>q неғұрлым кіші болса</b>, соғұрлым тез жинақталады: q = 0,1 үшін 4 қадам жеткілікті, ал q = 0,9 үшін 88 қадам қажет (ε = 10⁻⁴). Қисықты немесе жүргізгішті сүйреңіз, q пресеттерін басыңыз, графикті басыңыз.")
     const btns = presets.map((ps) => ctx.btn(ps.l, () => { q = ps.q; slQ.set(q); draw(); }, "sm"));
     const slQ = ctx.slider({ label: "q", min: 0.05, max: 0.95, step: 0.05, value: q, fmt: (v) => num(v, 2), onInput: (v) => { q = v; draw(); } });
     const slK = ctx.slider({ label: "k", min: 0, max: KMAX, step: 1, value: k, fmt: (v) => String(v), onInput: (v) => { k = Math.round(v); draw(); } });
@@ -2215,7 +2227,7 @@
       { k: "j", l: "Якоби қателігі", cls: "teal" }, { k: "s", l: "Зейдель қателігі", cls: "terra" },
       { k: "need", l: "ε = 10⁻⁶ жету үшін қадам", cls: "gold" }
     ]);
-    ctx.note("Екі әдіс те жинақталады, бірақ <b>Зейдель</b> (қызғылт) әр қадамда жаңа мәндерді бірден қолданып, <b>Якобиге</b> (көк) қарағанда екі есеге жуық тезірек жинақталады: ε = 10⁻⁶ дәлдікке Якоби 6 қадамда, Зейдель 4 қадамда жетеді. Нүктені сүйреңіз немесе грaфикті басыңыз.")
+    ctx.note("Екі әдіс те жинақталады, бірақ <b>Зейдель</b> (қызғылт) әр қадамда жаңа мәндерді бірден қолданып, <b>Якобиге</b> (көк) қарағанда бұл жүйеде екі есеге жуық тезірек жинақталады: ε = 10⁻⁶ дәлдікке Якоби 6 қадамда, Зейдель 4 қадамда жетеді. Нүктені сүйреңіз немесе графикті басыңыз.")
     const bJ = ctx.btn("● Якоби әдісі", () => { showJ = !showJ; bJ.classList.toggle("on", showJ); draw(); }, "sm");
     const bS = ctx.btn("● Зейдель әдісі", () => { showS = !showS; bS.classList.toggle("on", showS); draw(); }, "sm");
     bJ.classList.add("on"); bS.classList.add("on");

@@ -65,8 +65,8 @@
     const rows = b.rows.map((r) =>
       `<tr>${r.map((c, j) => `<td class="${aligns[j] || "c"}">${U.rich(c)}</td>`).join("")}</tr>`
     ).join("");
-    const table = `<div class="tblwrap">
-      <div class="tcap">${cap}</div>
+    const table = `<div class="tblwrap"${b.head[0] === "Қазақша" ? "" : anchorAttr(b.id)}>
+      ${b.cap ? `<div class="tcap">${cap}</div>` : ""}
       <table class="tbl"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table>
     </div>`;
 
@@ -89,11 +89,17 @@
   }
 
   function renderBox(b) {
-    const kindClass = { "Анықтама": "def", "Теорема": "thm", "Мысал": "exp", "Ескерту": "note" }[b.kind] || "def";
-    const paras = b.paras.map((p) =>
-      `<p class="${/^\d+\.\s/.test(p) ? "enum" : ""}">${U.rich(p)}</p>`).join("");
+    const kindClass = {
+      "Анықтама": "def", "Теорема": "thm", "Мысал": "exp", "Ескерту": "note",
+      "Негізгі ойлар": "thm", "Тарихи дерек": "def", "Жиі кездесетін қателер": "note",
+    }[b.kind] || "def";
+    // blocks — қорап ішіндегі абзацтар, формулалар, тізімдер мен кестелер
+    const paras = b.blocks
+      ? b.blocks.map((x) => (x.t === "p" || x.t === "p0" ? `<p>${U.rich(x.text)}</p>` : renderBlock(x, 0))).join("")
+      : b.paras.map((p) =>
+        `<p class="${/^\d+\.\s/.test(p) ? "enum" : ""}">${U.rich(p)}</p>`).join("");
     return `<div class="box ${kindClass}">
-      <div class="box-head"><span class="chip">${U.rich(b.kind)}</span><span class="box-title">${U.rich(b.title)}</span></div>
+      <div class="box-head"><span class="chip">${U.rich(b.kind)}</span>${b.title ? `<span class="box-title">${U.rich(b.title)}</span>` : ""}</div>
       <div class="box-body">${paras}</div>
     </div>`;
   }
@@ -145,7 +151,7 @@
     return `<div class="quiz-slot" data-quiz-index="${quizIndex}"></div>`;
   }
 
-  /* ---------- Қолданбалы есептер: 22 карточка, жауабы жасырылған ---------- */
+  /* ---------- Қолданбалы есептер: карточкалар, жауабы жасырылған ---------- */
   function problemCard(p, seq) {
     return `<article class="prob" id="${U.esc(p.id)}" data-prob="${p.n}">
       <div class="prob-head">
@@ -272,7 +278,7 @@
 
   Content.home = function () {
     const meta = BOOK.meta;
-    const st = BOOK.stats || { chapters: 6, sections: 21, figures: 25, tests: 24, problems: 22 };
+    const st = BOOK.stats || { chapters: 6, sections: 21, figures: 25, tests: 24, problems: 21 };
     const cards = BOOK.chapters.map((ch) => `
       <a class="card" href="#/ch/${ch.num}" style="--accent:${ch.accent}">
         <div class="card-top"><span class="card-num">${String(ch.num).padStart(2, "0")}</span><span class="card-kind">${ch.sections.length} параграф</span></div>
@@ -287,7 +293,7 @@
         <p class="home-sub">${U.esc(meta.subtitle)}</p>
         <div class="hero-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
         <div class="hero-meta">
-          <span><i></i>${U.esc(meta.kind)} · ${U.esc(meta.edition || "4-нұсқа")}</span>
+          <span><i></i>${U.esc(meta.kind)} · ${U.esc(meta.edition || "6-нұсқа")}</span>
           <span><i></i>2026</span>
           <span><i></i>${st.chapters} тарау · ${st.sections} параграф</span>
           <span><i></i>${st.figures} интерактивті сурет</span>
@@ -440,9 +446,9 @@
   };
 
   Content.formulas = function () {
-    const bl = sectionBlocks(BOOK.appendix.blocks, /^Г\./);
+    const bl = sectionBlocks(BOOK.appendix.blocks, /^В\./);
     return toolPage(bl, {
-      kicker: "Анықтамалық бөлім · Г қосымшасы",
+      kicker: "Анықтамалық бөлім · В қосымшасы",
       title: "Жиынтық формулалар парағы",
       sub: "Қателіктерді бағалауға, сызықтық емес теңдеулерді және сызықтық алгебралық теңдеулер жүйесін итерациялық әдістермен шешуге арналған негізгі формулалар.",
       accent: "#A98548",
@@ -453,7 +459,7 @@
     const items = window.PROBLEMS || [];
     const html = `<div class="page tool-page" style="--accent:var(--teal)">
       <header class="page-head">
-        <p class="kicker">Анықтамалық бөлім · Б қосымшасы</p>
+        <p class="kicker">Анықтамалық бөлім · Ә қосымшасы</p>
         <h1 class="page-title">Қолданбалы есептер банкі</h1>
         <p class="page-sub">Әр тараудың теориясын нақты қолданбалы жағдайда қолдануға арналған ${items.length} есеп. Әр есептің жауабы мен нұсқауы «Жауапты көрсету» түймесімен ашылады.</p>
         <div class="prob-toolbar">
@@ -497,7 +503,7 @@
         <header class="page-head">
           <p class="kicker">Кітап пен веб-нұсқа байланысы</p>
           <h1 class="page-title">Толық интерактивті<br>веб-нұсқа</h1>
-          <p class="page-sub">Осы QR код кітаптың 4-нұсқасында «Қосымшалар» бөлімінің алдындағы жеке бетке басылған. Телефон камерасымен сканерлеңіз — кітаптың толық интерактивті нұсқасы ашылады.</p>
+          <p class="page-sub">Осы QR код кітаптың «Қосымшалар» бөлімінде, Г қосымшасында басылған. Телефон камерасымен сканерлеңіз — кітаптың толық интерактивті нұсқасы ашылады.</p>
           <div class="rule-gold"></div>
         </header>
         <div class="qr-card qr-card-page">
@@ -507,7 +513,7 @@
           <div class="qr-text">
             <p class="qr-title">Телефон камерасымен сканерлеңіз</p>
             <p class="qr-url-line"><a class="qr-link" href="${U.esc(meta.url)}" target="_blank" rel="noopener">${U.esc(meta.url)}</a></p>
-            <p>Сайтта: алғы сөз, 6 тарау, қосымшалар мен әдебиеттердің толық мәтіні; барлық 25 суреттің интерактивті нұсқалары (параметрлерді жылжыту, қисықтарды сүйру, zoom/pan, нүктелерді бақылау); 24 интерактивті тест; 22 қолданбалы есеп; глоссарий; формулалар парағы; іздеу; оқу прогресі; түнгі режим; скроллдағы жазу әсері; жергілікті аккаунт; сертификат және нәтиже PDF; мұғалім панелі (сынып журналы); есеп генераторы; офлайн режим мен орнату (PWA).</p>
+            <p>Сайтта: алғы сөз, 6 тарау, қосымшалар мен әдебиеттердің толық мәтіні; барлық 25 суреттің интерактивті нұсқалары (параметрлерді жылжыту, қисықтарды сүйру, zoom/pan, нүктелерді бақылау); 24 интерактивті тест; 21 қолданбалы есеп; глоссарий; формулалар парағы; іздеу; оқу прогресі; түнгі режим; скроллдағы жазу әсері; жергілікті аккаунт; сертификат және нәтиже PDF; мұғалім панелі (сынып журналы); есеп генераторы; офлайн режим мен орнату (PWA).</p>
             <p class="qr-actions"><a class="btn primary" href="#/">Басты бетке өту</a> <a class="btn" href="#/account">Аккаунт және орнату</a></p>
           </div>
         </div>
@@ -708,10 +714,10 @@
     parts.push(`<div class="toc-group"><div class="side-group-label">Қосымшалар</div>`);
     parts.push(row("#/appendix", "Қосымшалар", "Қ", "#2A465B"));
     parts.push(row("#/glossary", "А. Терминдер сөздігі", "А", "", true));
-    parts.push(row("#/problems", "Б. Қолданбалы есептер банкі (22 есеп)", "Б", "", true));
-    parts.push(row("#/quiz", "В. Өзін-өзі тексеру тесттері (24 сұрақ)", "В", "", true));
-    parts.push(row("#/formulas", "Г. Жиынтық формулалар парағы", "Г", "", true));
-    parts.push(row("#/lit", "Әдебиеттер тізімі", "Ә", "#2A465B"));
+    parts.push(row("#/problems", `Ә. Қолданбалы есептер банкі (${BOOK.stats.problems} есеп)`, "Ә", "", true));
+    parts.push(row("#/quiz", "Б. Өзін-өзі тексеру тесттері (24 сұрақ)", "Б", "", true));
+    parts.push(row("#/formulas", "В. Жиынтық формулалар парағы", "В", "", true));
+    parts.push(row("#/lit", "Әдебиеттер тізімі", "≡", "#2A465B"));
     parts.push(`</div>`);
     parts.push(`<div class="toc-group"><div class="side-group-label">Құралдар</div>`);
     parts.push(row("#/lab", "Зертхана — әдістер калькуляторлары", "⚗", "", true));
