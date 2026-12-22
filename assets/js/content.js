@@ -293,7 +293,7 @@
         <p class="home-sub">${U.esc(meta.subtitle)}</p>
         <div class="hero-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
         <div class="hero-meta">
-          <span><i></i>${U.esc(meta.kind)} · ${U.esc(meta.edition || "6-нұсқа")}</span>
+          <span><i></i>${U.esc(meta.kind)} · ${U.esc(meta.edition || "7-нұсқа")}</span>
           <span><i></i>2026</span>
           <span><i></i>${st.chapters} тарау · ${st.sections} параграф</span>
           <span><i></i>${st.figures} интерактивті сурет</span>

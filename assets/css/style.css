@@ -25,7 +25,8 @@
   --slate-soft: #EDF1F4;
   --navy: #101A24;
   --navy-2: #172433;
-  --serif: "PT Serif", Georgia, "Times New Roman", serif;
+  --head: "Montserrat", "PT Sans", "Helvetica Neue", Arial, sans-serif;
+  --serif: "Lora", "PT Serif", Georgia, "Times New Roman", serif;
   --sans: "PT Sans", "Helvetica Neue", Arial, sans-serif;
   --mono: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
   --radius: 12px;

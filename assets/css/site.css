@@ -898,3 +898,16 @@ html.offline body::after {
 .prose td .katex, .prose th .katex { white-space: nowrap; }
 .tblwrap, .formula .fbody, .prose .katex { position: relative; }
 .prose li, .q-stem, .prob-q, .prob-a { text-align: left; }
+
+/* ---------- тақырып қарпі (кітаппен бірдей: Montserrat + Lora) ---------- */
+h1.page-title, .ch-hero h1, .home-title, h2.sec, .ch-num, .brand-title, .card-title,
+h3.sub, .box-title, .alg .atitle, .quiz-title { font-family: var(--head); }
+h1.page-title, .ch-hero h1, .home-title, h2.sec, .ch-num { font-weight: 800; letter-spacing: -.01em; }
+h3.sub, .box-title, .alg .atitle, .brand-title, .card-title, .quiz-title { font-weight: 700; }
+h1.page-title { font-size: clamp(25px, 4.2vw, 36px); line-height: 1.2; overflow-wrap: anywhere; }
+.ch-hero h1 { font-size: clamp(21px, 3.7vw, 33px); line-height: 1.22; }
+h2.sec { font-size: clamp(19px, 2.5vw, 23px); line-height: 1.32; }
+h3.sub { font-size: 16.5px; }
+.box-title, .alg .atitle { font-size: 15px; }
+.brand-title { font-size: 15.5px; line-height: 1.25; }
+.card-title { font-size: 15.5px; line-height: 1.35; }

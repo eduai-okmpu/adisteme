@@ -360,7 +360,7 @@
             <button type="button" class="gen-reset" id="gen-reset" title="Статистиканы тазалау">тазалау</button></div>
         </div>
         <div class="gen-card">
-          <div class="gen-card-head"><span class="gen-kicker" id="gen-kicker">Жаңа есеп</span><span class="gen-tag">6-нұсқа · интерактив</span></div>
+          <div class="gen-card-head"><span class="gen-kicker" id="gen-kicker">Жаңа есеп</span><span class="gen-tag">7-нұсқа · интерактив</span></div>
           <div class="gen-stem" id="gen-stem"></div>
           <form class="gen-form" id="gen-form" novalidate autocomplete="off">
             <div class="gen-fields" id="gen-fields"></div>
